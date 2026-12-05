@@ -32,6 +32,25 @@ Argumento esperado: `<detalhe do problema e o esperado>`
    - `docs/projeto/finalidade.md` só se o propósito do sistema for afetado.
    - Se nada documental mudou, diga isso explicitamente na resposta.
 
+6. **Avalie o impacto na collection Postman `auth-smoke-test`** (use o MCP `postman`;
+   workspace `megaboreal`, collection `auth-smoke-test` — descubra os ids via
+   `getWorkspaces`/`getCollections`, não hardcode):
+   - Se a correção mudar status code, contrato (request/response) ou regra de
+     autorização de um endpoint coberto pela collection, atualize o request
+     correspondente (`updateCollectionRequest`) — body, headers, scripts `pm.test`.
+   - Se um endpoint coberto deixou de existir, remova o request.
+   - Se a correção criar endpoint novo, adicione o request seguindo o padrão dos
+     existentes (variáveis `{{baseUrl}}`, `{{jwt}}`, scripts de teste).
+   - Se nada na API mudou, diga isso explicitamente na resposta.
+   - **Crie também uma collection dedicada à demanda** no mesmo workspace, nomeada
+     `Issue <n> - <descrição do fix>` (use o número da issue/card do GitHub Project;
+     se não houver issue, use o slug curto do problema). Nela inclua os requests que
+     reproduzem o bug e validam a correção (ex.: o caso que retornava 500 e agora deve
+     retornar o status correto), com scripts `pm.test` espelhando o comportamento
+     esperado. Se a issue já tiver collection, atualize-a em vez de duplicar.
+
 ## Resposta final
 
-Explique: causa raiz, o que foi alterado (arquivos), como foi verificado e se docs foram atualizados.
+Explique: causa raiz, o que foi alterado (arquivos), como foi verificado, se docs
+foram atualizados e quais collections Postman foram criadas/atualizadas
+(`auth-smoke-test` e a da issue).

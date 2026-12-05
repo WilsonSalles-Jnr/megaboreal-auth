@@ -38,6 +38,27 @@ Argumento esperado: `<detalhe da feat>` (ex.: `/create-feat endpoint de listagem
    - `docs/projeto/finalidade.md` — se a feature alterar o propósito ou perfis do sistema
    - `docs/arquitetura/padroes.md` — somente se um novo padrão/convenção for introduzido
 
+9. **Atualize a collection Postman `auth-smoke-test`** (obrigatório quando a feature
+   criar/alterar endpoints ou contratos — use o MCP `postman`):
+   - Workspace: `megaboreal` (descubra o id via `getWorkspaces`; não hardcode o id).
+   - Collection: `auth-smoke-test` (id pode ser descoberto via `getCollections` com
+     `workspace` + `name`). Se não existir, crie-a.
+   - Crie/atualize requests espelhando os endpoints implementados: método, path
+     (`{{baseUrl}}/...`), headers (`Content-Type`, `Authorization: Bearer {{jwt}}`
+     quando aplicável), body raw JSON e scripts de teste `pm.test` com o status code
+     esperado. Remova requests de endpoints que deixaram de existir.
+   - Se o endpoint for protegido, garanta que o fluxo de smoke test (ex.: login que
+     salva `jwt` na collection variable) continua funcionando antes dele.
+   - **Crie também uma collection dedicada à demanda** no mesmo workspace, nomeada
+     `Issue <n> - <descrição da feat>` (use o número da issue/card do GitHub Project;
+     se não houver issue, use o slug curto da feature). Nela coloque os requests
+     específicos da feature (payloads válidos e casos de erro), reaproveitando as
+     variáveis do fluxo (`{{baseUrl}}`, `{{jwt}}`, etc.) e scripts `pm.test` com os
+     status codes esperados. Se a issue já tiver collection, atualize-a em vez de
+     duplicar.
+
 ## Resposta final
 
-Resuma: o que foi criado (arquivos/camadas), mudanças de schema, endpoints afetados e docs atualizados.
+Resuma: o que foi criado (arquivos/camadas), mudanças de schema, endpoints afetados,
+docs atualizados e as collections Postman criadas/atualizadas (`auth-smoke-test` e a
+da issue).
