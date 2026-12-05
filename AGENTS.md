@@ -12,3 +12,28 @@ Regras rápidas:
 - Arquitetura hexagonal obrigatória: domínio puro, portas em `domain/port`, adapters em `infrastructure/adapter`.
 - Schema só muda via Liquibase (`src/main/resources/db/changelog/`).
 - Senhas sempre BCrypt; JWT stateless; nunca expor `senhaHash` em DTOs.
+
+## Fluxo de trabalho (GitHub Projects)
+
+O backlog vive no GitHub Project **MegaBoreal** (user `WilsonSalles-Jnr`, project #6),
+repositório `megaboreal-auth`. Acesso via **MCP do GitHub** (server `github`) —
+não usar token manual nem variável `GITHUB_TOKEN`.
+
+**O agente só deve iniciar uma demanda quando o Status do card estiver `Ideação Aprovada`.**
+Cards em `Ideação` são sugestões aguardando avaliação do usuário — não implementar.
+
+Ciclo de vida do Status:
+
+| Status | Quem move | Quando |
+|---|---|---|
+| `Ideação` | usuário/Devin (criação da issue) | sugestão registrada |
+| `Ideação Aprovada` | usuário | validou a ideia e deu sua visão |
+| `Em desenvolvimento` | Devin | ao iniciar a execução da demanda |
+| `Aguardando Revisão` | Devin | ao abrir o PR |
+| `Teste Retornou` / `Teste Aprovado` | usuário | após review/testes manuais |
+| `Concluído` | usuário | após deploy em produção |
+
+Consultas ao board via tools do MCP do GitHub (`github`), usando GraphQL
+(`user(login:"WilsonSalles-Jnr"){ projectV2(number:6){ items{ ... } } }`).
+O campo `Status` é `SINGLE_SELECT` — descubra o id do campo e das options
+via query do próprio board antes de mover cards.
