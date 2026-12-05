@@ -36,7 +36,8 @@ public class SecurityConfig {
 								"/api/clients/login",
 								"/api/clients/verify",
 								"/api/clients/recover-password",
-								"/api/clients/reset-password")
+								"/api/clients/reset-password",
+								"/.well-known/jwks.json")
 						.permitAll()
 						.anyRequest().authenticated())
 				.exceptionHandling(e -> e.authenticationEntryPoint((request, response, authEx) -> {

@@ -8,6 +8,11 @@ Documento orientador da API REST. Define convenções e o catálogo de endpoints
 - Base path: `/api` — todos os paths, atributos JSON, parâmetros e variáveis em **inglês**
 - Formato: JSON (`application/json`), UTF-8
 - Autenticação: `Authorization: Bearer <jwt>` (JWT emitido no login, expiração configurável via `JWT_EXPIRATION_MS`)
+- Assinatura JWT: **RS256** com `kid` no header e claim `iss=megaboreal-auth`. Tokens **HS256 legados**
+  (emitidos antes da migração) ainda são aceitos na validação enquanto `JWT_SECRET` estiver configurado.
+  Chaves via `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` (PEM PKCS8/X509 ou base64); sem elas, o app gera um par
+  RSA efêmero (apenas dev — tokens invalidam no restart). Chaves públicas antigas para rotação:
+  `JWT_EXTRA_PUBLIC_KEYS` no formato `kid=base64ouPem;kid2=...`.
 - Internacionalização: header `Accept-Language` (`en` default, `pt-BR`, `es`); mensagens de erro/sucesso
   são localizadas via `i18n/messages*.properties`
 - Erros: corpo JSON `{ "status": <http>, "message": "...", "timestamp": "..." }`;
@@ -15,6 +20,26 @@ Documento orientador da API REST. Define convenções e o catálogo de endpoints
 - IDs: `Long` sequenciais expostos como número
 - Listagens: retornar apenas registros `active = true`, salvo indicação contrária
 - Rate limiting: não implementado (pendente)
+
+## JWKS — chaves públicas JWT ✅ implementado
+
+Endpoint **público, fora do base path `/api`**: `GET /.well-known/jwks.json`.
+
+Retorna o JWKS (JSON Web Key Set) com as chaves públicas usadas para validar os JWTs
+emitidos por esta API — permite que as demais APIs da plataforma validem tokens
+localmente (assinatura + expiração) sem chamar este serviço.
+
+```json
+{ "keys": [ { "kty": "RSA", "kid": "megaboreal-key-1", "use": "sig", "alg": "RS256", "n": "...", "e": "..." } ] }
+```
+
+- Somente chaves públicas são expostas — nunca material privado.
+- Headers: `Cache-Control: public, max-age=300` + `ETag` (suporta `If-None-Match` → 304).
+- **Convenção para consumidores**: fixar `alg=RS256` (rejeitar `alg=none` e HS256 — *algorithm
+  confusion*), cachear o JWKS por `kid` e refazer o fetch apenas quando chegar token com `kid`
+  desconhecido.
+- Claims do token permanecem: `sub` (email), `type`, `id`, `name`, `companyId`, `headquartersId`,
+  `profile`, `iss=megaboreal-auth`, `iat`, `exp`.
 
 ## Autenticação — clients (pública) ✅ implementado
 

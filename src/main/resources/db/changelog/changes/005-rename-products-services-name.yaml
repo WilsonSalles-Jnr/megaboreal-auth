@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-rename-products-services-name-column
+      author: devin
+      changes:
+        - renameColumn:
+            tableName: products
+            oldColumnName: nome
+            newColumnName: name
+            columnDataType: varchar(200)
+        - renameColumn:
+            tableName: services
+            oldColumnName: nome
+            newColumnName: name
+            columnDataType: varchar(200)
