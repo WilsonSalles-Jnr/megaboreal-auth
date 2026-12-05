@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-auth-fields-to-clientes
+      author: devin
+      changes:
+        - addColumn:
+            tableName: clientes
+            columns:
+              - column:
+                  name: email_verificado
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: token_verificacao
+                  type: varchar(128)
+              - column:
+                  name: token_verificacao_expira_em
+                  type: timestamptz
+              - column:
+                  name: token_recuperacao_senha
+                  type: varchar(128)
+              - column:
+                  name: token_recuperacao_senha_expira_em
+                  type: timestamptz
+        - createIndex:
+            tableName: clientes
+            indexName: idx_clientes_token_verificacao
+            columns:
+              - column:
+                  name: token_verificacao
+        - createIndex:
+            tableName: clientes
+            indexName: idx_clientes_token_recuperacao_senha
+            columns:
+              - column:
+                  name: token_recuperacao_senha

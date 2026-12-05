@@ -1,0 +1,283 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-empresas
+      author: devin
+      changes:
+        - createTable:
+            tableName: empresas
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: nome
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cnpj
+                  type: varchar(14)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: ativo
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: empresas
+            indexName: idx_empresas_cnpj
+            columns:
+              - column:
+                  name: cnpj
+  - changeSet:
+      id: 002-create-usuarios
+      author: devin
+      changes:
+        - createTable:
+            tableName: usuarios
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: empresa_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_usuarios_empresa
+                    references: empresas(id)
+              - column:
+                  name: nome
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(320)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: senha_hash
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: perfil
+                  type: varchar(20)
+                  defaultValue: 'USER'
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ativo
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: usuarios
+            indexName: idx_usuarios_empresa_id
+            columns:
+              - column:
+                  name: empresa_id
+  - changeSet:
+      id: 003-create-clientes
+      author: devin
+      changes:
+        - createTable:
+            tableName: clientes
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: nome
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(320)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: cpf
+                  type: varchar(14)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: senha_hash
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: telefone
+                  type: varchar(20)
+              - column:
+                  name: ativo
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 004-create-produtos
+      author: devin
+      changes:
+        - createTable:
+            tableName: produtos
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: empresa_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_produtos_empresa
+                    references: empresas(id)
+              - column:
+                  name: nome
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: descricao
+                  type: text
+              - column:
+                  name: preco
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ativo
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: produtos
+            indexName: idx_produtos_empresa_id
+            columns:
+              - column:
+                  name: empresa_id
+  - changeSet:
+      id: 005-create-servicos
+      author: devin
+      changes:
+        - createTable:
+            tableName: servicos
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: empresa_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_servicos_empresa
+                    references: empresas(id)
+              - column:
+                  name: nome
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: descricao
+                  type: text
+              - column:
+                  name: preco
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: duracao_minutos
+                  type: integer
+              - column:
+                  name: ativo
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: servicos
+            indexName: idx_servicos_empresa_id
+            columns:
+              - column:
+                  name: empresa_id
