@@ -40,6 +40,18 @@ public class UserRepositoryAdapter implements UserRepository {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public List<User> findByHeadquartersId(Long headquartersId) {
+		return jpaRepository.findByHeadquartersId(headquartersId).stream().map(mapper::toDomain).toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public long countByHeadquartersId(Long headquartersId) {
+		return jpaRepository.countByHeadquartersId(headquartersId);
+	}
+
+	@Override
 	@Transactional
 	public User save(User user) {
 		return mapper.toDomain(jpaRepository.save(mapper.toEntity(user)));

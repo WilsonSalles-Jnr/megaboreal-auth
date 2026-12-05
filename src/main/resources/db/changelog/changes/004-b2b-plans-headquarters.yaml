@@ -1,0 +1,203 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-plans
+      author: devin
+      changes:
+        - createTable:
+            tableName: plans
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_users
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: monthly_price
+                  type: numeric(10,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 006-seed-plans
+      author: devin
+      changes:
+        - insert:
+            tableName: plans
+            columns:
+              - column:
+                  name: code
+                  value: BASIC
+              - column:
+                  name: name
+                  value: Basic
+              - column:
+                  name: max_users
+                  valueNumeric: 1
+              - column:
+                  name: monthly_price
+                  valueNumeric: 49.90
+              - column:
+                  name: created_at
+                  valueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: updated_at
+                  valueComputed: CURRENT_TIMESTAMP
+        - insert:
+            tableName: plans
+            columns:
+              - column:
+                  name: code
+                  value: MEDIUM
+              - column:
+                  name: name
+                  value: Medium
+              - column:
+                  name: max_users
+                  valueNumeric: 3
+              - column:
+                  name: monthly_price
+                  valueNumeric: 99.90
+              - column:
+                  name: created_at
+                  valueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: updated_at
+                  valueComputed: CURRENT_TIMESTAMP
+        - insert:
+            tableName: plans
+            columns:
+              - column:
+                  name: code
+                  value: MAX
+              - column:
+                  name: name
+                  value: Max
+              - column:
+                  name: max_users
+                  valueNumeric: 5
+              - column:
+                  name: monthly_price
+                  valueNumeric: 199.90
+              - column:
+                  name: created_at
+                  valueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: updated_at
+                  valueComputed: CURRENT_TIMESTAMP
+  - changeSet:
+      id: 007-create-headquarters
+      author: devin
+      changes:
+        - createTable:
+            tableName: headquarters
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cnpj
+                  type: varchar(14)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: plan_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_headquarters_plan
+                    references: plans(id)
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 008-add-headquarters-fks
+      author: devin
+      changes:
+        - addColumn:
+            tableName: companies
+            columns:
+              - column:
+                  name: headquarters_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_companies_headquarters
+                    references: headquarters(id)
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: headquarters_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_users_headquarters
+                    references: headquarters(id)
+        - createIndex:
+            tableName: companies
+            indexName: idx_companies_headquarters_id
+            columns:
+              - column:
+                  name: headquarters_id
+        - createIndex:
+            tableName: users
+            indexName: idx_users_headquarters_id
+            columns:
+              - column:
+                  name: headquarters_id

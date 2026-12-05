@@ -57,7 +57,7 @@ public class ClientAuthController {
 	public AuthResponse login(@Valid @RequestBody LoginRequest request) {
 		AuthSession session = authenticateClientService.authenticate(request.email(), request.password());
 		return new AuthResponse(session.token(), session.type(), session.name(), session.email(),
-				session.companyId());
+				session.companyId(), session.headquartersId());
 	}
 
 	@PostMapping("/verify")

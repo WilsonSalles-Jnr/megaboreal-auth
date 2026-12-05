@@ -11,4 +11,8 @@ public interface UserJpaRepository extends JpaRepository<UserEntity, Long> {
 	Optional<UserEntity> findByEmail(String email);
 
 	List<UserEntity> findByCompanyId(Long companyId);
+
+	List<UserEntity> findByHeadquartersId(Long headquartersId);
+
+	long countByHeadquartersId(Long headquartersId);
 }

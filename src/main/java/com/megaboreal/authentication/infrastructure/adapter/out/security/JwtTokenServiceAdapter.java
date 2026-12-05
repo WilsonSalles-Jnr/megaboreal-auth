@@ -39,6 +39,7 @@ public class JwtTokenServiceAdapter implements TokenService {
 				.claim("id", principal.id())
 				.claim("name", principal.name())
 				.claim("companyId", principal.companyId())
+				.claim("headquartersId", principal.headquartersId())
 				.claim("profile", principal.profile() != null ? principal.profile().name() : null)
 				.issuedAt(Date.from(now))
 				.expiration(Date.from(now.plusMillis(expirationMs)))
@@ -62,6 +63,7 @@ public class JwtTokenServiceAdapter implements TokenService {
 					claims.get("name", String.class),
 					claims.getSubject(),
 					claims.get("companyId", Long.class),
+					claims.get("headquartersId", Long.class),
 					profile != null ? UserProfile.valueOf(profile) : null);
 		} catch (Exception e) {
 			throw new InvalidTokenException(messages.get("error.token.jwt.invalid"));

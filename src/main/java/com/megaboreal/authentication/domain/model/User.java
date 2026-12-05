@@ -10,6 +10,7 @@ import java.time.Instant;
 public class User {
 
 	private Long id;
+	private Headquarters headquarters;
 	private Company company;
 	private String name;
 	private String email;

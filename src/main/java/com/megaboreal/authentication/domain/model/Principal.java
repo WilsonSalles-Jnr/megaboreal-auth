@@ -6,6 +6,7 @@ public record Principal(
 		String name,
 		String email,
 		Long companyId,
+		Long headquartersId,
 		UserProfile profile) {
 
 	public static final String TYPE_CLIENT = "CLIENT";

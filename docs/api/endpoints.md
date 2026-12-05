@@ -1,7 +1,7 @@
 # Especificação de Endpoints
 
 Documento orientador da API REST. Define convenções e o catálogo de endpoints.
-**Status: endpoints de cliente implementados; usuários internos e gestão ainda pendentes.**
+**Status: clientes (B2C) e autenticação/gestão de usuários B2B implementados; catálogo e autoatendimento pendentes.**
 
 ## Convenções gerais
 
@@ -37,28 +37,49 @@ o token aparece no log da aplicação em ambiente de desenvolvimento.
 - `LoginRequest { email*, password* }`
 - `TokenRequest { token* }`
 - `ResetPasswordRequest { token*, newPassword* (8-72) }`
-- `AuthResponse { token, type, name, email, companyId }` — `type` is `CLIENT` or `USER`
+- `AuthResponse { token, type, name, email, companyId, headquartersId }` — `type` is `CLIENT` or `USER`
 - `ClientResponse { id, name, email, cpf, phone, emailVerified }` — never exposes `passwordHash` or tokens
 - `MessageResponse { message }` — `message` is localized via `Accept-Language`
 
-## Autenticação — internal users ⏳ pendente
+## Autenticação — company (pública) ✅ implementado
 
-| Método | Endpoint | Descrição |
+Controller: `CompanyAuthController` (`/api/auth`). Ambos os endpoints são públicos.
+
+| Método | Endpoint | Body | Resposta | Descrição |
+|---|---|---|---|---|
+| POST | `/api/auth/signup` | `CompanySignupRequest` | `201 Company` | B2B sign-up: creates the `headquarters` (with the chosen plan), the first `company` and the `ADMIN` user in a single transaction. `planCode` must be `BASIC`, `MEDIUM` or `MAX`. Duplicate CNPJ (headquarters or company) or admin email → 400. |
+| POST | `/api/auth/login` | `LoginRequest` | `200 AuthResponse` | Internal user login. Returns JWT (`type=USER`) with `companyId`, `headquartersId` and profile. Invalid credentials or inactive user → 401. |
+
+### Implemented DTOs (company auth)
+
+- `CompanySignupRequest { headquartersName*, headquartersCnpj* (11-14), planCode*, companyName*, companyCnpj* (11-14), adminName*, adminEmail*, adminPassword* (8-72) }`
+- `Company` (domain response) — includes nested `headquarters` and `plan`; never exposes `passwordHash`
+
+### Plans (B2B)
+
+Seeded by Liquibase (changeset `006-seed-plans`), `code` is the stable identifier:
+
+| code | max users per headquarters | monthly price |
 |---|---|---|
-| POST | `/api/auth/login` | Internal user (company team) login. Body: `{ email, password }`. Returns JWT with profile and `companyId`. |
-| POST | `/api/auth/refresh` | Token renewal (if implemented). |
+| `BASIC` | 1 (admin only) | 49.90 |
+| `MEDIUM` | 3 | 99.90 |
+| `MAX` | 5 | 199.90 |
 
-## Internal users — company management
+The user limit is enforced by `CompanyUserService` against `plan.maxUsers` (count of all users in the
+headquarters, including the admin). Reaching the limit → 400 `error.plan.user.limit`.
 
-Requires internal user JWT.
+## Internal users — company management ✅ implementado
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/api/companies/me` | Authenticated user's company data |
-| GET | `/api/users` | List company users |
-| POST | `/api/users` | Register user in the company (ADMIN) |
-| PUT | `/api/users/{id}` | Update user |
-| DELETE | `/api/users/{id}` | Deactivate user (soft delete) |
+Controller: `UsersController` (`/api/users`). Requires internal user JWT (`type=USER`); reads
+`Principal` from `SecurityContext` — `headquartersId` always comes from the token, never from the request.
+
+| Método | Endpoint | Descrição | Status |
+|---|---|---|---|
+| GET | `/api/users` | Lists users of the caller's headquarters (`profile`, `active`). Any internal user. | ✅ |
+| POST | `/api/users` | Registers a `USER` in the caller's headquarters. **ADMIN only** → 403 otherwise. Enforces the plan user limit → 400. Duplicate email → 400. | ✅ |
+| PUT | `/api/users/{id}` | Update user | ⏳ pendente |
+| DELETE | `/api/users/{id}` | Deactivate user (soft delete) | ⏳ pendente |
+| GET | `/api/companies/me` | Authenticated user's company data | ⏳ pendente |
 
 ## Catalog — products and services
 
@@ -85,11 +106,13 @@ Requires internal user JWT for writes; authenticated clients can read.
 
 ## Regras de autorização
 
-- `ADMIN` da empresa: gestão completa de usuários e catálogo.
-- `USER`: consulta/gestão operacional do catálogo (a refinar).
+- `ADMIN` da empresa: gestão completa de usuários e catálogo; é o único perfil que pode criar usuários.
+- `USER`: consulta da lista de usuários da matriz; gestão operacional do catálogo (a refinar).
 - Client: somente leitura do catálogo e dados próprios.
-- Todo acesso a dados da empresa deve ser filtrado pelo `companyId` do token — nunca aceitar
-  `companyId` do cliente HTTP sem validar contra o token.
+- Todo acesso a dados da empresa deve ser filtrado pelo `companyId`/`headquartersId` do token — nunca aceitar
+  esses IDs do cliente HTTP sem validar contra o token.
+- Usuários internos criados via `POST /api/users` sempre nascem com `profile=USER`; o `ADMIN` é criado
+  apenas no signup da empresa (`POST /api/auth/signup`).
 - O `JwtAuthFilter` popula o `SecurityContext` com `ROLE_CLIENT`/`ROLE_USER` e o `Principal`
   completo em `authentication.getDetails()` — controllers devem lê-lo de lá, nunca do request.
 - Enquanto não houver endpoints protegidos implementados, `anyRequest().authenticated()` exige

@@ -10,6 +10,7 @@ import java.time.Instant;
 public class Company {
 
 	private Long id;
+	private Headquarters headquarters;
 	private String name;
 	private String cnpj;
 	private boolean active = true;

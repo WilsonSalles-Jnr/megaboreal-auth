@@ -2,6 +2,7 @@ package com.megaboreal.authentication.infrastructure.adapter.in.web;
 
 import com.megaboreal.authentication.domain.exception.InvalidCredentialsException;
 import com.megaboreal.authentication.domain.exception.DomainException;
+import com.megaboreal.authentication.domain.exception.ForbiddenException;
 import com.megaboreal.authentication.domain.exception.InvalidTokenException;
 import com.megaboreal.authentication.domain.port.out.Messages;
 import org.springframework.http.HttpStatus;
@@ -37,6 +38,11 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(DomainException.class)
 	public ResponseEntity<Map<String, Object>> domain(DomainException ex) {
 		return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
+	@ExceptionHandler(ForbiddenException.class)
+	public ResponseEntity<Map<String, Object>> forbidden(ForbiddenException ex) {
+		return error(HttpStatus.FORBIDDEN, ex.getMessage());
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)

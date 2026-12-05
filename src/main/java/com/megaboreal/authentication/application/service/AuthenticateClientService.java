@@ -44,9 +44,11 @@ public class AuthenticateClientService implements AuthenticateClientUseCase {
 		}
 
 		Principal principal = new Principal(
-				Principal.TYPE_CLIENT, client.getId(), client.getName(), client.getEmail(), null, null);
+				Principal.TYPE_CLIENT, client.getId(), client.getName(), client.getEmail(),
+				null, null, null);
 		String token = tokenService.emitir(principal);
 
-		return new AuthSession(token, Principal.TYPE_CLIENT, client.getName(), client.getEmail(), null);
+		return new AuthSession(token, Principal.TYPE_CLIENT, client.getName(), client.getEmail(),
+				null, null);
 	}
 }

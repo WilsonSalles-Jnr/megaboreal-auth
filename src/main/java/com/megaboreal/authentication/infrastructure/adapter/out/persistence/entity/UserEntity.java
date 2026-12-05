@@ -30,6 +30,10 @@ public class UserEntity {
 	private Long id;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "headquarters_id", nullable = false)
+	private HeadquartersEntity headquarters;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "company_id", nullable = false)
 	private CompanyEntity company;
 

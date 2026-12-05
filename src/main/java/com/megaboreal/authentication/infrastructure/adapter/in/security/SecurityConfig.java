@@ -30,6 +30,8 @@ public class SecurityConfig {
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(
+								"/api/auth/signup",
+								"/api/auth/login",
 								"/api/clients/signup",
 								"/api/clients/login",
 								"/api/clients/verify",

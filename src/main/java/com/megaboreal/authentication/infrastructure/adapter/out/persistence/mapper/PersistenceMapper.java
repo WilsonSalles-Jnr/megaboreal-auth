@@ -2,11 +2,15 @@ package com.megaboreal.authentication.infrastructure.adapter.out.persistence.map
 
 import com.megaboreal.authentication.domain.model.Client;
 import com.megaboreal.authentication.domain.model.Company;
+import com.megaboreal.authentication.domain.model.Headquarters;
+import com.megaboreal.authentication.domain.model.Plan;
 import com.megaboreal.authentication.domain.model.Product;
 import com.megaboreal.authentication.domain.model.Service;
 import com.megaboreal.authentication.domain.model.User;
 import com.megaboreal.authentication.infrastructure.adapter.out.persistence.entity.ClientEntity;
 import com.megaboreal.authentication.infrastructure.adapter.out.persistence.entity.CompanyEntity;
+import com.megaboreal.authentication.infrastructure.adapter.out.persistence.entity.HeadquartersEntity;
+import com.megaboreal.authentication.infrastructure.adapter.out.persistence.entity.PlanEntity;
 import com.megaboreal.authentication.infrastructure.adapter.out.persistence.entity.ProductEntity;
 import com.megaboreal.authentication.infrastructure.adapter.out.persistence.entity.ServiceEntity;
 import com.megaboreal.authentication.infrastructure.adapter.out.persistence.entity.UserEntity;
@@ -21,6 +25,7 @@ public class PersistenceMapper {
 		}
 		Company domain = new Company();
 		domain.setId(entity.getId());
+		domain.setHeadquarters(toDomain(entity.getHeadquarters()));
 		domain.setName(entity.getName());
 		domain.setCnpj(entity.getCnpj());
 		domain.setActive(entity.isActive());
@@ -35,6 +40,7 @@ public class PersistenceMapper {
 		}
 		CompanyEntity entity = new CompanyEntity();
 		entity.setId(domain.getId());
+		entity.setHeadquarters(toReference(domain.getHeadquarters()));
 		entity.setName(domain.getName());
 		entity.setCnpj(domain.getCnpj());
 		entity.setActive(domain.isActive());
@@ -50,12 +56,89 @@ public class PersistenceMapper {
 		return entity;
 	}
 
+	public Headquarters toDomain(HeadquartersEntity entity) {
+		if (entity == null) {
+			return null;
+		}
+		Headquarters domain = new Headquarters();
+		domain.setId(entity.getId());
+		domain.setName(entity.getName());
+		domain.setCnpj(entity.getCnpj());
+		domain.setPlan(toDomain(entity.getPlan()));
+		domain.setActive(entity.isActive());
+		domain.setCreatedAt(entity.getCreatedAt());
+		domain.setUpdatedAt(entity.getUpdatedAt());
+		return domain;
+	}
+
+	public HeadquartersEntity toEntity(Headquarters domain) {
+		if (domain == null) {
+			return null;
+		}
+		HeadquartersEntity entity = new HeadquartersEntity();
+		entity.setId(domain.getId());
+		entity.setName(domain.getName());
+		entity.setCnpj(domain.getCnpj());
+		entity.setPlan(toReference(domain.getPlan()));
+		entity.setActive(domain.isActive());
+		return entity;
+	}
+
+	public HeadquartersEntity toReference(Headquarters domain) {
+		if (domain == null) {
+			return null;
+		}
+		HeadquartersEntity entity = new HeadquartersEntity();
+		entity.setId(domain.getId());
+		return entity;
+	}
+
+	public Plan toDomain(PlanEntity entity) {
+		if (entity == null) {
+			return null;
+		}
+		Plan domain = new Plan();
+		domain.setId(entity.getId());
+		domain.setCode(entity.getCode());
+		domain.setName(entity.getName());
+		domain.setMaxUsers(entity.getMaxUsers());
+		domain.setMonthlyPrice(entity.getMonthlyPrice());
+		domain.setActive(entity.isActive());
+		domain.setCreatedAt(entity.getCreatedAt());
+		domain.setUpdatedAt(entity.getUpdatedAt());
+		return domain;
+	}
+
+	public PlanEntity toEntity(Plan domain) {
+		if (domain == null) {
+			return null;
+		}
+		PlanEntity entity = new PlanEntity();
+		entity.setId(domain.getId());
+		entity.setCode(domain.getCode());
+		entity.setName(domain.getName());
+		entity.setMaxUsers(domain.getMaxUsers());
+		entity.setMonthlyPrice(domain.getMonthlyPrice());
+		entity.setActive(domain.isActive());
+		return entity;
+	}
+
+	public PlanEntity toReference(Plan domain) {
+		if (domain == null) {
+			return null;
+		}
+		PlanEntity entity = new PlanEntity();
+		entity.setId(domain.getId());
+		return entity;
+	}
+
 	public User toDomain(UserEntity entity) {
 		if (entity == null) {
 			return null;
 		}
 		User domain = new User();
 		domain.setId(entity.getId());
+		domain.setHeadquarters(toDomain(entity.getHeadquarters()));
 		domain.setCompany(toDomain(entity.getCompany()));
 		domain.setName(entity.getName());
 		domain.setEmail(entity.getEmail());
@@ -73,6 +156,7 @@ public class PersistenceMapper {
 		}
 		UserEntity entity = new UserEntity();
 		entity.setId(domain.getId());
+		entity.setHeadquarters(toReference(domain.getHeadquarters()));
 		entity.setCompany(toReference(domain.getCompany()));
 		entity.setName(domain.getName());
 		entity.setEmail(domain.getEmail());

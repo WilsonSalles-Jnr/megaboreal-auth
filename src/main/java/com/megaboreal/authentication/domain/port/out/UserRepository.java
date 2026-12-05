@@ -13,6 +13,10 @@ public interface UserRepository {
 
 	List<User> findByCompanyId(Long companyId);
 
+	List<User> findByHeadquartersId(Long headquartersId);
+
+	long countByHeadquartersId(Long headquartersId);
+
 	User save(User user);
 
 	void deleteById(Long id);

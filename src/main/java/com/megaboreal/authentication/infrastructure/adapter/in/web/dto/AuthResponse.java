@@ -5,5 +5,6 @@ public record AuthResponse(
 		String type,
 		String name,
 		String email,
-		Long companyId) {
+		Long companyId,
+		Long headquartersId) {
 }

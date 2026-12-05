@@ -4,8 +4,11 @@
 
 Serviço de autenticação e identidade da plataforma **Megaboreal**, responsável por:
 
-1. **Gestão de empresas (matriz)** — cadastro de empresas com múltiplos usuários internos vinculados.
-2. **Autenticação de usuários internos** — equipe da empresa acessa o sistema via JWT stateless.
+1. **Gestão de empresas (matriz)** — uma `headquarters` (matriz) agrupa `companies` e `users`.
+   A matriz contrata um dos 3 planos (`BASIC`=1 usuário, `MEDIUM`=3, `MAX`=5, com preços distintos)
+   que limita a quantidade de usuários internos.
+2. **Autenticação de usuários internos (B2B)** — equipe da empresa acessa o sistema via JWT stateless.
+   Inclui signup da empresa (cria matriz + plano + empresa + usuário ADMIN) e login.
 3. **Autenticação de clientes** — clientes externos da empresa acessam produtos e serviços oferecidos.
    Inclui ciclo de vida de conta B2C: cadastro, verificação de e-mail por token, login JWT e
    recuperação/redefinição de senha por token.
@@ -15,7 +18,7 @@ Serviço de autenticação e identidade da plataforma **Megaboreal**, responsáv
 
 | Perfil | Origem | Acesso |
 |---|---|---|
-| `ADMIN` / `USER` (`UserProfile`) | Tabela `users`, vinculados a uma `company` | Painel interno da empresa |
+| `ADMIN` / `USER` (`UserProfile`) | Tabela `users`, vinculados a uma `headquarters` (e opcionalmente a uma `company`) | Painel interno da empresa |
 | Client (`type=CLIENT` no JWT) | Tabela `clients`, independente de empresa | Catálogo de produtos/serviços |
 
 ## Stack
