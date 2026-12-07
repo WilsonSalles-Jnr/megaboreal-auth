@@ -11,14 +11,22 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        default_schema: authentication
   messages:
     basename: i18n/messages
     encoding: UTF-8
 
-jwt:
-  secret: ${JWT_SECRET:troque-este-segredo-em-producao-com-uma-chave-longa-e-aleatoria}
-  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
-  key-id: ${JWT_KEY_ID:megaboreal-key-1}
-  private-key: ${JWT_PRIVATE_KEY:}
-  public-key: ${JWT_PUBLIC_KEY:}
-  extra-public-keys: ${JWT_EXTRA_PUBLIC_KEYS:}
+# Identity Provider (Keycloak) — Resource Server OIDC.
+# OIDC_ISSUER_URI: issuer do realm, ex. https://auth.exemplo.com/realms/megaboreal
+# OIDC_JWK_SET_URI: alternativa direta ao JWKS, ex. https://auth.exemplo.com/realms/megaboreal/protocol/openid-connect/certs
+app:
+  security:
+    oidc:
+      issuer-uri: ${OIDC_ISSUER_URI:}
+      jwk-set-uri: ${OIDC_JWK_SET_URI:}
+    # Audience esperada nos access tokens (claim aud). Vazio = não enforce (dev).
+    jwt-audience: ${JWT_AUDIENCE:}
+    # URL base usada em links de convite enviados por e-mail.
+    invitation-base-url: ${INVITATION_BASE_URL:http://localhost:8080}

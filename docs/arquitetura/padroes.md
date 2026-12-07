@@ -10,10 +10,10 @@ O projeto segue arquitetura hexagonal. O domínio é o centro e **não pode depe
 ```
 com.megaboreal.authentication
 ├── domain/                        # NÚCLEO — Java puro, sem anotações de framework
-│   ├── model/                     # Entidades de domínio (POJOs com Lombok): Company, User,
-│   │                              #   Client, Product, Service, Principal, AuthSession
-│   ├── exception/                 # Exceções de domínio: DomainException,
-│   │                              #   InvalidCredentialsException, InvalidTokenException
+│   ├── model/                     # Modelos de domínio (POJOs com Lombok): User, IdentityLink,
+│   │                              #   Organization, Branch, Membership, Role, Plan, PlanVersion,
+│   │                              #   Subscription, Invitation, AuditEvent, IdentityProfile...
+│   ├── exception/                 # Exceções de domínio: DomainException, ForbiddenException
 │   └── port/
 │       ├── in/                    # Casos de uso (interfaces que a app expõe)
 │       └── out/                   # Portas de saída (o que o domínio precisa do mundo)
@@ -22,11 +22,11 @@ com.megaboreal.authentication
 └── infrastructure/
     └── adapter/
         ├── in/
-        │   ├── web/               # Controllers REST e DTOs
-        │   └── security/          # JwtAuthFilter, SecurityConfig
+        │   ├── web/               # Controllers REST e DTOs (records)
+        │   └── security/          # SecurityConfig, JwtDecoderConfig, AudienceValidator,
+        │                          #   AppSecurityProperties
         └── out/
             ├── persistence/       # JPA entities, Spring Data repos, mappers, adapters
-            ├── security/          # BCryptPasswordHasherAdapter, JwtTokenServiceAdapter
             ├── notification/      # EmailSender adapters
             └── i18n/              # SpringMessagesAdapter
 ```
@@ -53,40 +53,52 @@ com.megaboreal.authentication
 - **Nomenclatura de portas**: interfaces em `domain/port/out` terminam em `Repository` (ex.: `UserRepository`).
   Implementações JPA em `infrastructure/adapter/out/persistence/repository` terminam em `JpaRepository`
   (ex.: `UserJpaRepository`), e os adapters que implementam as portas terminam em `Adapter`.
-- **Exceções de domínio**: `DomainException` (400), `InvalidCredentialsException` (401) e
-  `InvalidTokenException` (400) em `domain/exception`, traduzidas pelo `GlobalExceptionHandler`.
+- **Exceções de domínio**: `DomainException` (400) e `ForbiddenException` (403) em
+  `domain/exception`, traduzidas pelo `GlobalExceptionHandler`.
 - **Mapeamento**: conversão domain ↔ entity é centralizada em `PersistenceMapper`
   (`infrastructure/adapter/out/persistence/mapper`). Nunca vazar `Entity` para fora do adapter.
 - **Transações**: métodos de adapter que acessam associações lazy devem ser anotados com
   `@Transactional(readOnly = true)` (leitura) ou `@Transactional` (escrita).
 - **Entidades JPA**: ficam em `infrastructure/adapter/out/persistence/entity`, sufixo `Entity`,
-  nomes de tabela em plural snake_case.
+  `@Table(schema = "authentication")`, nomes de tabela em plural snake_case.
 - **Modelos de domínio**: POJOs em `domain/model`, sem anotações JPA. Enums de domínio em `domain/model`.
-- **Validação de entrada**: Bean Validation (`jakarta.validation`) nos DTOs de entrada.
+- **Validação de entrada**: Bean Validation (`jakarta.validation`) nos DTOs de entrada (records).
 - **Erros**: respostas de erro padronizadas; exceções de domínio não devem vazar stack trace para o cliente.
 
 ## Persistência e migrations
 
 - **Liquibase é a única fonte de verdade do schema.** `spring.jpa.hibernate.ddl-auto=validate`.
+- Todas as tabelas ficam no schema PostgreSQL **`authentication`** (não `public`), via
+  `spring.jpa.properties.hibernate.default_schema=authentication` e `referencedTableSchemaName`
+  nas FKs dos changesets.
 - Toda mudança de schema = novo changeset em `src/main/resources/db/changelog/changes/NNN-descricao.yaml`,
   incluído no `db.changelog-master.yaml`. Nunca editar changeset já aplicado.
-- IDs: `bigint` auto-increment; timestamps `created_at`/`updated_at` (`timestamptz`) em toda tabela.
-- Tabelas e colunas em **inglês**, plural snake_case (`companies`, `users`, `clients`, `products`, `services`).
-- Soft delete via flag `active` (boolean) em vez de remoção física, quando aplicável.
+- IDs: `UUID` (identidade) ou `bigint` auto-increment; timestamps `created_at`/`updated_at` (`timestamptz`).
+- Tabelas e colunas em **inglês**, plural snake_case (`users`, `organizations`, `memberships`...).
+- Soft delete via flag de status (`active`/`status`) em vez de remoção física, quando aplicável.
 
 ## Segurança
 
-- Autenticação **JWT stateless**; senha sempre com BCrypt, nunca persistir senha em claro.
-- Dois públicos distintos: usuários internos (`users`) e clientes (`clients`) — tokens devem
-  carregar o tipo de principal para autorização.
-- Endpoints públicos: apenas os de autenticação; todo o resto exige token válido.
-- Portas de saída de segurança já definidas: `PasswordHasher`, `TokenService`, `EmailSender`
-  (domínio não conhece JWT, BCrypt nem SMTP).
-- Exceções de negócio ficam em `domain/exception` (`DomainException`, `CredenciaisInvalidasException`,
-  `TokenInvalidoException`) e são traduzidas para HTTP pelo `GlobalExceptionHandler`
+- **Esta API é um OAuth2 Resource Server — não emite tokens nem autentica senhas.**
+  O IdP é o **Keycloak** (ver `docs/segurança/guia-seguranca-identity-platform-saas.md`).
+  Não adicionar emissão de JWT, login por senha ou JWKS próprio.
+- JWKS configurado via `app.security.oidc` (`OIDC_ISSUER_URI` / `OIDC_JWK_SET_URI`);
+  audience opcional via `JWT_AUDIENCE`. Validação de `iss` sempre; `aud` quando configurada.
+- A identidade local é resolvida por `(iss, sub)` do JWT via `identity_links`
+  (`IdentityContextService`) — usuários desconhecidos são provisionados automaticamente.
+- Autorização **não** vem do token: é por membership → role → permission,
+  avaliada no backend por `AuthorizationService.hasPermission(authentication, permission, organizationId)`
+  em `@PreAuthorize`. O JWT só prova identidade.
+- **Plano ≠ role**: limites de uso são *entitlements* da subscription (`plan_entitlements`),
+  nunca permissões de role.
+- Exceções de negócio ficam em `domain/exception` (`DomainException`, `ForbiddenException`)
+  e são traduzidas para HTTP pelo `GlobalExceptionHandler`
   (`infrastructure/adapter/in/web`).
-- O `Principal` autenticado é obtido via `SecurityContextHolder` → `authentication.getDetails()`
-  nos controllers — nunca de dados do request.
+- Portas de saída de integração: `EmailSender`, `Messages`.
+  `SecureTokenService` (`application/service`) gera tokens opacos para convites —
+  SHA-256 hash em repouso, nunca JWT.
+- Endpoints são **deny-by-default**: `anyRequest().authenticated()` no `SecurityConfig`.
+  Não criar rotas públicas sem justificativa explícita.
 
 ## Como adicionar uma feature (checklist)
 
@@ -95,11 +107,14 @@ com.megaboreal.authentication
 3. Caso de uso: interface em `domain/port/in` + implementação em `application/service`.
 4. Adapter de entrada em `infrastructure/adapter/in/web` (controller + DTOs).
 5. Adapter de saída em `infrastructure/adapter/out` (se aplicável).
-6. Changeset Liquibase se houver mudança de schema.
-7. Testes unitários do domínio/caso de uso; compilar com `./mvnw compile` (JDK 21).
+6. Se o endpoint exigir permissão nova: changeset Liquibase adicionando a permissão em
+   `permissions` e os vínculos em `role_permissions`, e `@PreAuthorize` no controller.
+7. Changeset Liquibase se houver mudança de schema.
+8. Testes unitários do domínio/caso de uso; compilar com `./mvnw compile` (JDK 21).
 
 ## Build e execução
 
 - JDK 21 obrigatório (`JAVA_HOME` deve apontar para JDK 21).
 - `./mvnw.cmd compile` / `./mvnw.cmd test` / `./mvnw.cmd spring-boot:run`.
 - Banco: PostgreSQL; configure via `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+- IdP: configure `OIDC_ISSUER_URI` (ou `OIDC_JWK_SET_URI`) — sem isso a aplicação não sobe.

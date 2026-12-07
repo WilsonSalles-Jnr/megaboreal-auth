@@ -4,19 +4,19 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class User {
 
-	private Long id;
-	private Headquarters headquarters;
-	private Company company;
-	private String name;
+	private UUID id;
+	private UserStatus status = UserStatus.PENDING;
+	private String displayName;
 	private String email;
-	private String passwordHash;
-	private UserProfile profile = UserProfile.USER;
-	private boolean active = true;
+	private String phone;
+	private Instant emailVerifiedAt;
 	private Instant createdAt;
 	private Instant updatedAt;
+	private Instant deletedAt;
 }

@@ -1,0 +1,1057 @@
+databaseChangeLog:
+  # Modelo de identidade da Identity Platform (ver docs/segurança/guia-seguranca-identity-platform-saas.md).
+  # Todas as tabelas vivem no schema `authentication` (PostgreSQL).
+  # IDs são UUID gerados pela aplicação; timestamps em timestamptz.
+  - changeSet:
+      id: 009-create-authentication-schema
+      author: devin
+      changes:
+        - createSchema:
+            schemaName: authentication
+
+  - changeSet:
+      id: 010-create-users
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: display_name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(320)
+                  constraints:
+                    unique: true
+              - column:
+                  name: phone
+                  type: varchar(30)
+              - column:
+                  name: email_verified_at
+                  type: timestamptz
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: deleted_at
+                  type: timestamptz
+
+  - changeSet:
+      id: 011-create-identity-links
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: identity_links
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_identity_links_user
+                    referencedTableSchemaName: authentication
+                    references: users(id)
+              - column:
+                  name: issuer
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: subject
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            schemaName: authentication
+            tableName: identity_links
+            columnNames: issuer, subject
+            constraintName: uq_identity_links_issuer_subject
+        - createIndex:
+            schemaName: authentication
+            tableName: identity_links
+            indexName: idx_identity_links_user_id
+            columns:
+              - column:
+                  name: user_id
+
+  - changeSet:
+      id: 012-create-organizations
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: organizations
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: legal_name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: display_name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tax_id
+                  type: varchar(20)
+                  constraints:
+                    unique: true
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 013-create-tenants-and-branches
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: tenants
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: organization_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_tenants_organization
+                    referencedTableSchemaName: authentication
+                    references: organizations(id)
+              - column:
+                  name: name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createTable:
+            schemaName: authentication
+            tableName: branches
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: organization_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_branches_organization
+                    referencedTableSchemaName: authentication
+                    references: organizations(id)
+              - column:
+                  name: tenant_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_branches_tenant
+                    referencedTableSchemaName: authentication
+                    references: tenants(id)
+              - column:
+                  name: name
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createIndex:
+            schemaName: authentication
+            tableName: branches
+            indexName: idx_branches_organization_id
+            columns:
+              - column:
+                  name: organization_id
+
+  - changeSet:
+      id: 014-create-memberships
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: memberships
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_memberships_user
+                    referencedTableSchemaName: authentication
+                    references: users(id)
+              - column:
+                  name: organization_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_memberships_organization
+                    referencedTableSchemaName: authentication
+                    references: organizations(id)
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: INVITED
+                  constraints:
+                    nullable: false
+              - column:
+                  name: membership_type
+                  type: varchar(30)
+                  defaultValue: MEMBER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: invited_by
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_memberships_invited_by
+                    referencedTableSchemaName: authentication
+                    references: users(id)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revoked_at
+                  type: timestamptz
+        - addUniqueConstraint:
+            schemaName: authentication
+            tableName: memberships
+            columnNames: user_id, organization_id
+            constraintName: uq_memberships_user_organization
+        - createIndex:
+            schemaName: authentication
+            tableName: memberships
+            indexName: idx_memberships_organization_id
+            columns:
+              - column:
+                  name: organization_id
+
+  - changeSet:
+      id: 015-create-membership-branch-scopes
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: membership_branch_scopes
+            columns:
+              - column:
+                  name: membership_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    foreignKeyName: fk_mbs_membership
+                    referencedTableSchemaName: authentication
+                    references: memberships(id)
+              - column:
+                  name: branch_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    foreignKeyName: fk_mbs_branch
+                    referencedTableSchemaName: authentication
+                    references: branches(id)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 016-create-rbac
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: permissions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: description
+                  type: varchar(500)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createTable:
+            schemaName: authentication
+            tableName: roles
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: varchar(500)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createTable:
+            schemaName: authentication
+            tableName: role_permissions
+            columns:
+              - column:
+                  name: role_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    foreignKeyName: fk_role_permissions_role
+                    referencedTableSchemaName: authentication
+                    references: roles(id)
+              - column:
+                  name: permission_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    foreignKeyName: fk_role_permissions_permission
+                    referencedTableSchemaName: authentication
+                    references: permissions(id)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createTable:
+            schemaName: authentication
+            tableName: membership_roles
+            columns:
+              - column:
+                  name: membership_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    foreignKeyName: fk_membership_roles_membership
+                    referencedTableSchemaName: authentication
+                    references: memberships(id)
+              - column:
+                  name: role_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    foreignKeyName: fk_membership_roles_role
+                    referencedTableSchemaName: authentication
+                    references: roles(id)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 017-create-plans-versions-entitlements
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: plans
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createTable:
+            schemaName: authentication
+            tableName: plan_versions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: plan_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_plan_versions_plan
+                    referencedTableSchemaName: authentication
+                    references: plans(id)
+              - column:
+                  name: version
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: monthly_price
+                  type: numeric(10,2)
+              - column:
+                  name: effective_from
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            schemaName: authentication
+            tableName: plan_versions
+            columnNames: plan_id, version
+            constraintName: uq_plan_versions_plan_version
+        - createTable:
+            schemaName: authentication
+            tableName: subscriptions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: organization_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_subscriptions_organization
+                    referencedTableSchemaName: authentication
+                    references: organizations(id)
+              - column:
+                  name: plan_version_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_subscriptions_plan_version
+                    referencedTableSchemaName: authentication
+                    references: plan_versions(id)
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: TRIAL
+                  constraints:
+                    nullable: false
+              - column:
+                  name: current_period_start
+                  type: timestamptz
+              - column:
+                  name: current_period_end
+                  type: timestamptz
+              - column:
+                  name: grace_period_until
+                  type: timestamptz
+              - column:
+                  name: billing_customer_ref
+                  type: varchar(100)
+              - column:
+                  name: billing_subscription_ref
+                  type: varchar(100)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createTable:
+            schemaName: authentication
+            tableName: plan_entitlements
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: plan_version_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_plan_entitlements_plan_version
+                    referencedTableSchemaName: authentication
+                    references: plan_versions(id)
+              - column:
+                  name: entitlement_key
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: effective_from
+                  type: timestamptz
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            schemaName: authentication
+            tableName: plan_entitlements
+            columnNames: plan_version_id, entitlement_key
+            constraintName: uq_plan_entitlements_version_key
+        - createIndex:
+            schemaName: authentication
+            tableName: subscriptions
+            indexName: idx_subscriptions_organization_id
+            columns:
+              - column:
+                  name: organization_id
+
+  - changeSet:
+      id: 018-create-invitations
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: invitations
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: organization_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_invitations_organization
+                    referencedTableSchemaName: authentication
+                    references: organizations(id)
+              - column:
+                  name: email
+                  type: varchar(320)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_invitations_role
+                    referencedTableSchemaName: authentication
+                    references: roles(id)
+              - column:
+                  name: token_hash
+                  type: varchar(128)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: invited_by
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_invitations_invited_by
+                    referencedTableSchemaName: authentication
+                    references: users(id)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: accepted_at
+                  type: timestamptz
+              - column:
+                  name: revoked_at
+                  type: timestamptz
+        - createIndex:
+            schemaName: authentication
+            tableName: invitations
+            indexName: idx_invitations_organization_id
+            columns:
+              - column:
+                  name: organization_id
+
+  - changeSet:
+      id: 019-create-audit-events
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: audit_events
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actor_user_id
+                  type: uuid
+              - column:
+                  name: organization_id
+                  type: uuid
+              - column:
+                  name: tenant_id
+                  type: uuid
+              - column:
+                  name: result
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ip
+                  type: varchar(45)
+              - column:
+                  name: user_agent
+                  type: varchar(500)
+              - column:
+                  name: trace_id
+                  type: varchar(64)
+              - column:
+                  name: details
+                  type: jsonb
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createIndex:
+            schemaName: authentication
+            tableName: audit_events
+            indexName: idx_audit_events_organization_id
+            columns:
+              - column:
+                  name: organization_id
+        - createIndex:
+            schemaName: authentication
+            tableName: audit_events
+            indexName: idx_audit_events_actor_user_id
+            columns:
+              - column:
+                  name: actor_user_id
+
+  - changeSet:
+      id: 020-create-organization-domains
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: organization_domains
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: organization_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_org_domains_organization
+                    referencedTableSchemaName: authentication
+                    references: organizations(id)
+              - column:
+                  name: domain
+                  type: varchar(253)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: verified
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_primary
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 021-create-external-identity-providers
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: external_identity_providers
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: organization_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_ext_idps_organization
+                    referencedTableSchemaName: authentication
+                    references: organizations(id)
+              - column:
+                  name: provider
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: display_name
+                  type: varchar(200)
+              - column:
+                  name: enabled
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: config
+                  type: jsonb
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            schemaName: authentication
+            tableName: external_identity_providers
+            columnNames: organization_id, provider
+            constraintName: uq_ext_idps_org_provider
+
+  - changeSet:
+      id: 022-create-security-events
+      author: devin
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: security_events
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+              - column:
+                  name: organization_id
+                  type: uuid
+              - column:
+                  name: ip
+                  type: varchar(45)
+              - column:
+                  name: details
+                  type: jsonb
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+
+  # Catálogo de permissões (guia §9.2) com IDs fixos para permitir seed de role_permissions.
+  - changeSet:
+      id: 023-seed-permissions
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.permissions (id, code, description, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000101', 'organization:read', 'Read organization data', now()),
+              ('00000000-0000-0000-0000-000000000102', 'organization:update', 'Update organization data', now()),
+              ('00000000-0000-0000-0000-000000000103', 'members:read', 'List organization members', now()),
+              ('00000000-0000-0000-0000-000000000104', 'members:invite', 'Invite members to the organization', now()),
+              ('00000000-0000-0000-0000-000000000105', 'members:update', 'Update member roles and scopes', now()),
+              ('00000000-0000-0000-0000-000000000106', 'members:remove', 'Revoke member access', now()),
+              ('00000000-0000-0000-0000-000000000107', 'branches:read', 'List organization branches', now()),
+              ('00000000-0000-0000-0000-000000000108', 'branches:create', 'Create organization branches', now()),
+              ('00000000-0000-0000-0000-000000000109', 'branches:update', 'Update organization branches', now()),
+              ('00000000-0000-0000-0000-000000000110', 'branches:manage', 'Manage branch lifecycle and scopes', now()),
+              ('00000000-0000-0000-0000-000000000111', 'subscription:read', 'Read subscription and plan data', now()),
+              ('00000000-0000-0000-0000-000000000112', 'subscription:manage', 'Manage subscription and billing', now()),
+              ('00000000-0000-0000-0000-000000000113', 'audit:read', 'Read organization audit events', now());
+
+  - changeSet:
+      id: 024-seed-roles
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.roles (id, code, name, description, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000201', 'OWNER', 'Owner', 'Organization owner', now()),
+              ('00000000-0000-0000-0000-000000000202', 'ORG_ADMIN', 'Organization Admin', 'Organization administrator', now()),
+              ('00000000-0000-0000-0000-000000000203', 'MANAGER', 'Manager', 'Branch or area manager', now()),
+              ('00000000-0000-0000-0000-000000000204', 'EMPLOYEE', 'Employee', 'Regular organization member', now()),
+              ('00000000-0000-0000-0000-000000000205', 'VIEWER', 'Viewer', 'Read-only organization member', now()),
+              ('00000000-0000-0000-0000-000000000206', 'BILLING_ADMIN', 'Billing Admin', 'Manages subscription and billing', now());
+
+  - changeSet:
+      id: 025-seed-role-permissions
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.role_permissions (role_id, permission_id, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000101',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000102',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000103',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000104',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000105',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000106',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000107',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000108',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000109',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000110',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000111',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000112',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000113',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000101',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000102',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000103',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000104',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000105',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000106',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000107',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000108',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000109',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000110',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000111',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000113',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000101',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000103',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000104',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000105',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000107',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000108',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000109',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000110',now()),
+              ('00000000-0000-0000-0000-000000000204','00000000-0000-0000-0000-000000000101',now()),
+              ('00000000-0000-0000-0000-000000000204','00000000-0000-0000-0000-000000000107',now()),
+              ('00000000-0000-0000-0000-000000000205','00000000-0000-0000-0000-000000000101',now()),
+              ('00000000-0000-0000-0000-000000000205','00000000-0000-0000-0000-000000000107',now()),
+              ('00000000-0000-0000-0000-000000000206','00000000-0000-0000-0000-000000000101',now()),
+              ('00000000-0000-0000-0000-000000000206','00000000-0000-0000-0000-000000000111',now()),
+              ('00000000-0000-0000-0000-000000000206','00000000-0000-0000-0000-000000000112',now());
+
+  # Catálogo comercial: planos + versão inicial + entitlements (limite de assentos é entitlement, não role).
+  - changeSet:
+      id: 026-seed-plans
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.plans (id, code, name, active, created_at, updated_at) VALUES
+              ('00000000-0000-0000-0000-000000000301', 'BASIC', 'Basic', true, now(), now()),
+              ('00000000-0000-0000-0000-000000000302', 'MEDIUM', 'Medium', true, now(), now()),
+              ('00000000-0000-0000-0000-000000000303', 'MAX', 'Max', true, now(), now());
+              INSERT INTO authentication.plan_versions (id, plan_id, version, status, monthly_price, effective_from, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000401', '00000000-0000-0000-0000-000000000301', 1, 'ACTIVE', 49.90, '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000402', '00000000-0000-0000-0000-000000000302', 1, 'ACTIVE', 99.90, '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000403', '00000000-0000-0000-0000-000000000303', 1, 'ACTIVE', 199.90, '2026-01-01T00:00:00Z', now());
+              INSERT INTO authentication.plan_entitlements (id, plan_version_id, entitlement_key, value_type, value, effective_from, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000401', 'users.max_active', 'INTEGER', '1', '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000402', 'users.max_active', 'INTEGER', '3', '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000503', '00000000-0000-0000-0000-000000000403', 'users.max_active', 'INTEGER', '5', '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000511', '00000000-0000-0000-0000-000000000401', 'branches.max_active', 'INTEGER', '1', '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000512', '00000000-0000-0000-0000-000000000402', 'branches.max_active', 'INTEGER', '3', '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000513', '00000000-0000-0000-0000-000000000403', 'branches.max_active', 'INTEGER', '10', '2026-01-01T00:00:00Z', now());

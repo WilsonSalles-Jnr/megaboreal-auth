@@ -2,35 +2,44 @@
 
 ## O que é
 
-Serviço de autenticação e identidade da plataforma **Megaboreal**, responsável por:
+Serviço de **identidade e autorização** da plataforma **Megaboreal**, alinhado ao
+`docs/segurança/guia-seguranca-identity-platform-saas.md`. A plataforma usa o **Keycloak como
+IdP central** — esta API **não emite tokens nem gerencia senhas**: é um OAuth2 Resource Server
+que valida access tokens OIDC e mantém o modelo de autorização/tenancy local.
 
-1. **Gestão de empresas (matriz)** — uma `headquarters` (matriz) agrupa `companies` e `users`.
-   A matriz contrata um dos 3 planos (`BASIC`=1 usuário, `MEDIUM`=3, `MAX`=5, com preços distintos)
-   que limita a quantidade de usuários internos.
-2. **Autenticação de usuários internos (B2B)** — equipe da empresa acessa o sistema via JWT stateless.
-   Inclui signup da empresa (cria matriz + plano + empresa + usuário ADMIN) e login.
-3. **Autenticação de clientes** — clientes externos da empresa acessam produtos e serviços oferecidos.
-   Inclui ciclo de vida de conta B2C: cadastro, verificação de e-mail por token, login JWT e
-   recuperação/redefinição de senha por token.
-4. **Catálogo por empresa** — produtos e serviços pertencem a uma empresa (matriz) e são consumidos pelos clientes.
+Responsabilidades:
+
+1. **Resolução de identidade** — vincula o par `(iss, sub)` do JWT do Keycloak a um `user` local
+   via `identity_links` (provisionamento automático no primeiro acesso).
+2. **Organizações e membros** — `organizations` (tenants de negócio) com `branches`, `memberships`
+   e papéis (`OWNER`, `ORG_ADMIN`, `MANAGER`, `EMPLOYEE`, `VIEWER`, `BILLING_ADMIN`).
+3. **Autorização por permissão** — roles da membership concedem permissions
+   (`members:invite`, `branches:*`, `subscription:*`...), avaliadas no backend a cada request.
+   O JWT prova identidade; a autorização é sempre resolvida no banco.
+4. **Planos e assinaturas** — `plans`/`plan_versions`/`plan_entitlements`/`subscriptions`.
+   Limites de uso (ex.: `users.max_active`, `branches.max_active`) são *entitlements* —
+   **plano ≠ role**.
+5. **Convites** — convite por e-mail com token opaco (hash SHA-256 em repouso) para associar
+   novos usuários a organizações.
+6. **Auditoria** — `audit_events` registra ações sensíveis.
 
 ## Perfis de usuário
 
 | Perfil | Origem | Acesso |
 |---|---|---|
-| `ADMIN` / `USER` (`UserProfile`) | Tabela `users`, vinculados a uma `headquarters` (e opcionalmente a uma `company`) | Painel interno da empresa |
-| Client (`type=CLIENT` no JWT) | Tabela `clients`, independente de empresa | Catálogo de produtos/serviços |
+| Roles de organização (`OWNER`...`BILLING_ADMIN`) | `membership_roles` por `membership` | Escopo da organização correspondente |
+| Usuário autenticado (qualquer `sub` do Keycloak) | `identity_links` → `users` | `/api/me`, `/api/organizations` |
 
 ## Stack
 
 - Java 21, Spring Boot 4.2, Maven (`mvnw`)
-- PostgreSQL + Liquibase (schema versionado em `src/main/resources/db/changelog/`)
-- Spring Security + JWT (stateless)
+- PostgreSQL + Liquibase (schema `authentication`, versionado em `src/main/resources/db/changelog/`)
+- Spring Security OAuth2 Resource Server (JWKS do Keycloak, validação de `iss`/`aud`)
 - Lombok
 
 ## Contexto de negócio
 
-O sistema é a porta de entrada da plataforma Megaboreal: uma empresa (matriz) cadastra seus produtos e
-serviços, sua equipe interna gerencia o catálogo, e clientes externos autenticados consomem esse catálogo.
-Novos critérios de negócio são adicionados incrementalmente — sempre implementar seguindo os padrões
-documentados em `docs/arquitetura/padroes.md`.
+O Keycloak centraliza autenticação (login, MFA, senhas, sessões). Esta API é a fonte de verdade
+de **autorização e tenancy**: quem pode o quê, em qual organização, sob qual plano.
+Novos critérios de negócio são adicionados incrementalmente — sempre implementar seguindo os
+padrões documentados em `docs/arquitetura/padroes.md` e as regras do guia de segurança.

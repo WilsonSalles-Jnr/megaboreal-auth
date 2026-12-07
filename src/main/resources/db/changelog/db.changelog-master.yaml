@@ -9,3 +9,7 @@ databaseChangeLog:
       file: db/changelog/changes/004-b2b-plans-headquarters.yaml
   - include:
       file: db/changelog/changes/005-rename-products-services-name.yaml
+  - include:
+      file: db/changelog/changes/006-identity-platform-model.yaml
+  - include:
+      file: db/changelog/changes/007-drop-legacy-tables.yaml

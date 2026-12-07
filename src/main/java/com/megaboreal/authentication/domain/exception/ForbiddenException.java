@@ -1,6 +1,6 @@
 package com.megaboreal.authentication.domain.exception;
 
-public class ForbiddenException extends DomainException {
+public class ForbiddenException extends RuntimeException {
 
 	public ForbiddenException(String message) {
 		super(message);

@@ -1,0 +1,37 @@
+databaseChangeLog:
+  # Remove as tabelas do modelo legado (schema public). O novo modelo de identidade
+  # vive no schema `authentication` (changeset 006-identity-platform-model.yaml).
+  # Aplicável apenas a bases novas/sem dados — bases com dados exigem migração manual.
+  - changeSet:
+      id: 027-drop-legacy-products-services
+      author: devin
+      changes:
+        - dropTable:
+            schemaName: public
+            tableName: products
+        - dropTable:
+            schemaName: public
+            tableName: services
+  - changeSet:
+      id: 028-drop-legacy-users-companies
+      author: devin
+      changes:
+        - dropTable:
+            schemaName: public
+            tableName: users
+        - dropTable:
+            schemaName: public
+            tableName: companies
+  - changeSet:
+      id: 029-drop-legacy-headquarters-clients-plans
+      author: devin
+      changes:
+        - dropTable:
+            schemaName: public
+            tableName: headquarters
+        - dropTable:
+            schemaName: public
+            tableName: clients
+        - dropTable:
+            schemaName: public
+            tableName: plans

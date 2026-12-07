@@ -11,7 +11,7 @@ Regras rápidas:
 - Java 21; build com `./mvnw.cmd` (defina `JAVA_HOME` para JDK 21).
 - Arquitetura hexagonal obrigatória: domínio puro, portas em `domain/port`, adapters em `infrastructure/adapter`.
 - Schema só muda via Liquibase (`src/main/resources/db/changelog/`).
-- Senhas sempre BCrypt; JWT stateless; nunca expor `senhaHash` em DTOs.
+- Autenticação é delegada ao Keycloak (OIDC Resource Server): **não emitir JWT, não autenticar senhas, não criar JWKS próprio**. Autorização é por membership → role → permission via `AuthorizationService` (plano ≠ role; limites são entitlements da subscription).
 
 ## Fluxo de trabalho (GitHub Projects)
 
