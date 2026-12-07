@@ -6,8 +6,8 @@ databaseChangeLog:
       id: 009-create-authentication-schema
       author: devin
       changes:
-        - createSchema:
-            schemaName: authentication
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS authentication;
 
   - changeSet:
       id: 010-create-users
@@ -78,9 +78,6 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_identity_links_user
-                    referencedTableSchemaName: authentication
-                    references: users(id)
               - column:
                   name: issuer
                   type: varchar(500)
@@ -174,9 +171,6 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_tenants_organization
-                    referencedTableSchemaName: authentication
-                    references: organizations(id)
               - column:
                   name: name
                   type: varchar(200)
@@ -213,16 +207,9 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_branches_organization
-                    referencedTableSchemaName: authentication
-                    references: organizations(id)
               - column:
                   name: tenant_id
                   type: uuid
-                  constraints:
-                    foreignKeyName: fk_branches_tenant
-                    referencedTableSchemaName: authentication
-                    references: tenants(id)
               - column:
                   name: name
                   type: varchar(200)
@@ -271,17 +258,11 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_memberships_user
-                    referencedTableSchemaName: authentication
-                    references: users(id)
               - column:
                   name: organization_id
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_memberships_organization
-                    referencedTableSchemaName: authentication
-                    references: organizations(id)
               - column:
                   name: status
                   type: varchar(20)
@@ -297,10 +278,6 @@ databaseChangeLog:
               - column:
                   name: invited_by
                   type: uuid
-                  constraints:
-                    foreignKeyName: fk_memberships_invited_by
-                    referencedTableSchemaName: authentication
-                    references: users(id)
               - column:
                   name: created_at
                   type: timestamptz
@@ -341,18 +318,12 @@ databaseChangeLog:
                   constraints:
                     primaryKey: true
                     nullable: false
-                    foreignKeyName: fk_mbs_membership
-                    referencedTableSchemaName: authentication
-                    references: memberships(id)
               - column:
                   name: branch_id
                   type: uuid
                   constraints:
                     primaryKey: true
                     nullable: false
-                    foreignKeyName: fk_mbs_branch
-                    referencedTableSchemaName: authentication
-                    references: branches(id)
               - column:
                   name: created_at
                   type: timestamptz
@@ -426,18 +397,12 @@ databaseChangeLog:
                   constraints:
                     primaryKey: true
                     nullable: false
-                    foreignKeyName: fk_role_permissions_role
-                    referencedTableSchemaName: authentication
-                    references: roles(id)
               - column:
                   name: permission_id
                   type: uuid
                   constraints:
                     primaryKey: true
                     nullable: false
-                    foreignKeyName: fk_role_permissions_permission
-                    referencedTableSchemaName: authentication
-                    references: permissions(id)
               - column:
                   name: created_at
                   type: timestamptz
@@ -453,18 +418,12 @@ databaseChangeLog:
                   constraints:
                     primaryKey: true
                     nullable: false
-                    foreignKeyName: fk_membership_roles_membership
-                    referencedTableSchemaName: authentication
-                    references: memberships(id)
               - column:
                   name: role_id
                   type: uuid
                   constraints:
                     primaryKey: true
                     nullable: false
-                    foreignKeyName: fk_membership_roles_role
-                    referencedTableSchemaName: authentication
-                    references: roles(id)
               - column:
                   name: created_at
                   type: timestamptz
@@ -527,9 +486,6 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_plan_versions_plan
-                    referencedTableSchemaName: authentication
-                    references: plans(id)
               - column:
                   name: version
                   type: integer
@@ -574,17 +530,11 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_subscriptions_organization
-                    referencedTableSchemaName: authentication
-                    references: organizations(id)
               - column:
                   name: plan_version_id
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_subscriptions_plan_version
-                    referencedTableSchemaName: authentication
-                    references: plan_versions(id)
               - column:
                   name: status
                   type: varchar(20)
@@ -631,9 +581,6 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_plan_entitlements_plan_version
-                    referencedTableSchemaName: authentication
-                    references: plan_versions(id)
               - column:
                   name: entitlement_key
                   type: varchar(100)
@@ -689,9 +636,6 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_invitations_organization
-                    referencedTableSchemaName: authentication
-                    references: organizations(id)
               - column:
                   name: email
                   type: varchar(320)
@@ -700,10 +644,6 @@ databaseChangeLog:
               - column:
                   name: role_id
                   type: uuid
-                  constraints:
-                    foreignKeyName: fk_invitations_role
-                    referencedTableSchemaName: authentication
-                    references: roles(id)
               - column:
                   name: token_hash
                   type: varchar(128)
@@ -724,10 +664,6 @@ databaseChangeLog:
               - column:
                   name: invited_by
                   type: uuid
-                  constraints:
-                    foreignKeyName: fk_invitations_invited_by
-                    referencedTableSchemaName: authentication
-                    references: users(id)
               - column:
                   name: created_at
                   type: timestamptz
@@ -831,9 +767,6 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_org_domains_organization
-                    referencedTableSchemaName: authentication
-                    references: organizations(id)
               - column:
                   name: domain
                   type: varchar(253)
@@ -877,9 +810,6 @@ databaseChangeLog:
                   type: uuid
                   constraints:
                     nullable: false
-                    foreignKeyName: fk_ext_idps_organization
-                    referencedTableSchemaName: authentication
-                    references: organizations(id)
               - column:
                   name: provider
                   type: varchar(50)
@@ -1055,3 +985,187 @@ databaseChangeLog:
               ('00000000-0000-0000-0000-000000000511', '00000000-0000-0000-0000-000000000401', 'branches.max_active', 'INTEGER', '1', '2026-01-01T00:00:00Z', now()),
               ('00000000-0000-0000-0000-000000000512', '00000000-0000-0000-0000-000000000402', 'branches.max_active', 'INTEGER', '3', '2026-01-01T00:00:00Z', now()),
               ('00000000-0000-0000-0000-000000000513', '00000000-0000-0000-0000-000000000403', 'branches.max_active', 'INTEGER', '10', '2026-01-01T00:00:00Z', now());
+
+  # FKs explícitas: referencedTableSchemaName não é honrado em constraints inline de coluna,
+  # então as tabelas são criadas sem FK e as constraints são adicionadas aqui ao final.
+  - changeSet:
+      id: 027-add-foreign-key-constraints
+      author: devin
+      dbms: postgresql
+      changes:
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: identity_links
+            baseColumnNames: user_id
+            referencedTableSchemaName: authentication
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_identity_links_user
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: tenants
+            baseColumnNames: organization_id
+            referencedTableSchemaName: authentication
+            referencedTableName: organizations
+            referencedColumnNames: id
+            constraintName: fk_tenants_organization
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: branches
+            baseColumnNames: organization_id
+            referencedTableSchemaName: authentication
+            referencedTableName: organizations
+            referencedColumnNames: id
+            constraintName: fk_branches_organization
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: branches
+            baseColumnNames: tenant_id
+            referencedTableSchemaName: authentication
+            referencedTableName: tenants
+            referencedColumnNames: id
+            constraintName: fk_branches_tenant
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: memberships
+            baseColumnNames: user_id
+            referencedTableSchemaName: authentication
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_memberships_user
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: memberships
+            baseColumnNames: organization_id
+            referencedTableSchemaName: authentication
+            referencedTableName: organizations
+            referencedColumnNames: id
+            constraintName: fk_memberships_organization
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: memberships
+            baseColumnNames: invited_by
+            referencedTableSchemaName: authentication
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_memberships_invited_by
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: membership_branch_scopes
+            baseColumnNames: membership_id
+            referencedTableSchemaName: authentication
+            referencedTableName: memberships
+            referencedColumnNames: id
+            constraintName: fk_mbs_membership
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: membership_branch_scopes
+            baseColumnNames: branch_id
+            referencedTableSchemaName: authentication
+            referencedTableName: branches
+            referencedColumnNames: id
+            constraintName: fk_mbs_branch
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: role_permissions
+            baseColumnNames: role_id
+            referencedTableSchemaName: authentication
+            referencedTableName: roles
+            referencedColumnNames: id
+            constraintName: fk_role_permissions_role
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: role_permissions
+            baseColumnNames: permission_id
+            referencedTableSchemaName: authentication
+            referencedTableName: permissions
+            referencedColumnNames: id
+            constraintName: fk_role_permissions_permission
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: membership_roles
+            baseColumnNames: membership_id
+            referencedTableSchemaName: authentication
+            referencedTableName: memberships
+            referencedColumnNames: id
+            constraintName: fk_membership_roles_membership
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: membership_roles
+            baseColumnNames: role_id
+            referencedTableSchemaName: authentication
+            referencedTableName: roles
+            referencedColumnNames: id
+            constraintName: fk_membership_roles_role
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: plan_versions
+            baseColumnNames: plan_id
+            referencedTableSchemaName: authentication
+            referencedTableName: plans
+            referencedColumnNames: id
+            constraintName: fk_plan_versions_plan
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: subscriptions
+            baseColumnNames: organization_id
+            referencedTableSchemaName: authentication
+            referencedTableName: organizations
+            referencedColumnNames: id
+            constraintName: fk_subscriptions_organization
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: subscriptions
+            baseColumnNames: plan_version_id
+            referencedTableSchemaName: authentication
+            referencedTableName: plan_versions
+            referencedColumnNames: id
+            constraintName: fk_subscriptions_plan_version
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: plan_entitlements
+            baseColumnNames: plan_version_id
+            referencedTableSchemaName: authentication
+            referencedTableName: plan_versions
+            referencedColumnNames: id
+            constraintName: fk_plan_entitlements_plan_version
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: invitations
+            baseColumnNames: organization_id
+            referencedTableSchemaName: authentication
+            referencedTableName: organizations
+            referencedColumnNames: id
+            constraintName: fk_invitations_organization
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: invitations
+            baseColumnNames: role_id
+            referencedTableSchemaName: authentication
+            referencedTableName: roles
+            referencedColumnNames: id
+            constraintName: fk_invitations_role
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: invitations
+            baseColumnNames: invited_by
+            referencedTableSchemaName: authentication
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_invitations_invited_by
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: organization_domains
+            baseColumnNames: organization_id
+            referencedTableSchemaName: authentication
+            referencedTableName: organizations
+            referencedColumnNames: id
+            constraintName: fk_org_domains_organization
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: external_identity_providers
+            baseColumnNames: organization_id
+            referencedTableSchemaName: authentication
+            referencedTableName: organizations
+            referencedColumnNames: id
+            constraintName: fk_ext_idps_organization
