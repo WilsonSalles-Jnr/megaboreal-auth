@@ -1,0 +1,44 @@
+{
+  "realm": "megaboreal",
+  "enabled": true,
+  "displayName": "MegaBoreal (dev)",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "users": [
+    {
+      "username": "smoke",
+      "enabled": true,
+      "email": "smoke@megaboreal.test",
+      "firstName": "Smoke",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "smoke123",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "megaboreal-app",
+      "name": "MegaBoreal App (dev smoke test)",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8080"
+      ],
+      "protocol": "openid-connect",
+      "defaultClientScopes": [
+        "profile",
+        "email"
+      ]
+    }
+  ]
+}

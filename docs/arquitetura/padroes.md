@@ -118,3 +118,7 @@ com.megaboreal.authentication
 - `./mvnw.cmd compile` / `./mvnw.cmd test` / `./mvnw.cmd spring-boot:run`.
 - Banco: PostgreSQL; configure via `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 - IdP: configure `OIDC_ISSUER_URI` (ou `OIDC_JWK_SET_URI`) — sem isso a aplicação não sobe.
+- Dev local: `docker compose up -d keycloak` sobe um Keycloak (`:8180`) com o realm
+  `megaboreal` importado de `docker/keycloak/megaboreal-realm.json` (usuário de teste
+  `smoke`/`smoke123`, client público `megaboreal-app`). Depois rode a app com
+  `OIDC_ISSUER_URI=http://localhost:8180/realms/megaboreal`.
