@@ -13,3 +13,5 @@ databaseChangeLog:
       file: db/changelog/changes/006-identity-platform-model.yaml
   - include:
       file: db/changelog/changes/007-drop-legacy-tables.yaml
+  - include:
+      file: db/changelog/changes/008-financial-accounts-permissions.yaml

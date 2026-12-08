@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api")
@@ -24,18 +25,21 @@ public class IdentityController {
 	public MeResponse me() {
 		IdentityProfile profile = getIdentityProfileUseCase.me();
 		List<MeResponse.MembershipSummary> memberships = profile.memberships().stream()
-				.map(this::toSummary)
+				.map(membership -> toSummary(profile, membership))
 				.toList();
 		return new MeResponse(profile.user().getId(), profile.user().getDisplayName(),
 				profile.user().getEmail(), profile.user().getStatus().name(), memberships);
 	}
 
-	private MeResponse.MembershipSummary toSummary(Membership membership) {
+	private MeResponse.MembershipSummary toSummary(IdentityProfile profile, Membership membership) {
+		Set<String> permissions = profile.permissionsByMembershipId()
+				.getOrDefault(membership.getId(), Set.of());
 		return new MeResponse.MembershipSummary(
 				membership.getId(),
 				membership.getOrganization().getId(),
 				membership.getOrganization().getDisplayName(),
 				membership.getStatus().name(),
-				membership.getRoles().stream().map(r -> r.getCode()).sorted().toList());
+				membership.getRoles().stream().map(r -> r.getCode()).sorted().toList(),
+				permissions.stream().sorted().toList());
 	}
 }

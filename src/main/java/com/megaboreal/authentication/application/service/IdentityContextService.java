@@ -9,9 +9,12 @@ import com.megaboreal.authentication.domain.port.out.Messages;
 import com.megaboreal.authentication.domain.port.out.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Map;
 
 @Service
 public class IdentityContextService {
@@ -29,13 +32,13 @@ public class IdentityContextService {
 
 	@Transactional
 	public User currentUser() {
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
+		Map<String, Object> claims = claims(SecurityContextHolder.getContext().getAuthentication());
+		if (claims == null) {
 			throw new ForbiddenException(messages.get("error.unauthenticated"));
 		}
 
-		String issuer = jwt.getIssuer() != null ? jwt.getIssuer().toString() : null;
-		String subject = jwt.getSubject();
+		String issuer = claimAsString(claims, "iss");
+		String subject = claimAsString(claims, "sub");
 		if (issuer == null || subject == null || subject.isBlank()) {
 			throw new ForbiddenException(messages.get("error.unauthenticated"));
 		}
@@ -44,7 +47,26 @@ public class IdentityContextService {
 				.map(link -> userRepository.findById(link.getUserId())
 						.orElseThrow(() -> new ForbiddenException(messages.get("error.unauthenticated"))))
 				.map(this::assertUsable)
-				.orElseGet(() -> provision(jwt, issuer, subject));
+				.orElseGet(() -> provision(claims, issuer, subject));
+	}
+
+	private Map<String, Object> claims(Authentication authentication) {
+		if (authentication == null) {
+			return null;
+		}
+		Object principal = authentication.getPrincipal();
+		if (principal instanceof Jwt jwt) {
+			return jwt.getClaims();
+		}
+		if (principal instanceof OAuth2AuthenticatedPrincipal oauth2Principal) {
+			return oauth2Principal.getAttributes();
+		}
+		return null;
+	}
+
+	private String claimAsString(Map<String, Object> claims, String name) {
+		Object value = claims.get(name);
+		return value instanceof String s ? s : null;
 	}
 
 	private User assertUsable(User user) {
@@ -54,9 +76,9 @@ public class IdentityContextService {
 		return user;
 	}
 
-	private User provision(Jwt jwt, String issuer, String subject) {
-		String email = jwt.getClaimAsString("email");
-		String name = jwt.getClaimAsString("name");
+	private User provision(Map<String, Object> claims, String issuer, String subject) {
+		String email = claimAsString(claims, "email");
+		String name = claimAsString(claims, "name");
 		if (name == null || name.isBlank()) {
 			name = email != null ? email : subject;
 		}

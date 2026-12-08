@@ -16,6 +16,7 @@ public record MeResponse(
 			UUID organizationId,
 			String organizationName,
 			String status,
-			List<String> roles) {
+			List<String> roles,
+			List<String> permissions) {
 	}
 }

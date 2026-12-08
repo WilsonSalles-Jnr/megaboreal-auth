@@ -36,12 +36,12 @@ Controller: `IdentityController`. Requer JWT válido.
 
 | Método | Endpoint | Resposta | Descrição |
 |---|---|---|---|
-| GET | `/api/me` | `200 MeResponse` | Perfil do usuário autenticado + suas memberships (organização, status, roles). |
+| GET | `/api/me` | `200 MeResponse` | Perfil do usuário autenticado + suas memberships (organização, status, roles e permissions efetivas). |
 
 ### DTOs
 
 - `MeResponse { id, displayName, email, status, memberships[] }`
-- `MeResponse.MembershipSummary { membershipId, organizationId, organizationName, status, roles[] }`
+- `MeResponse.MembershipSummary { membershipId, organizationId, organizationName, status, roles[], permissions[] }`
 
 ## Organizações — `/api/organizations` ✅ implementado
 
@@ -107,7 +107,7 @@ são *entitlements* da subscription, não permissões de role.
 - Autorização é por **membership + role → permission**, avaliada no backend a cada request
   (`AuthorizationService`). O JWT não é fonte única de autorização — apenas prova identidade.
 - Roles seed: `OWNER`, `ORG_ADMIN`, `MANAGER`, `EMPLOYEE`, `VIEWER`, `BILLING_ADMIN`.
-- Permissões seed: `organization:*`, `members:*`, `branches:*`, `subscription:*`, `audit:read`.
+- Permissões seed: `organization:*`, `members:*`, `branches:*`, `subscription:*`, `audit:read`, `accounts:*` (financial).
 - O criador de uma organização recebe membership `OWNER` automaticamente.
 - Todo acesso a dados de organização deve ser filtrado pelo `organizationId` do path validado
   contra as memberships do usuário autenticado — nunca confiar em IDs do cliente sem essa checagem.

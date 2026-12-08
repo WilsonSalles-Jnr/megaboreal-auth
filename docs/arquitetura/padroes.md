@@ -86,6 +86,9 @@ com.megaboreal.authentication
   audience opcional via `JWT_AUDIENCE`. Validação de `iss` sempre; `aud` quando configurada.
 - A identidade local é resolvida por `(iss, sub)` do JWT via `identity_links`
   (`IdentityContextService`) — usuários desconhecidos são provisionados automaticamente.
+  Atenção: no Spring Security 7 o principal da autenticação Bearer é
+  `OAuth2AuthenticatedPrincipal` (não `Jwt`) — ler claims via `getAttributes()`
+  ou tratar os dois formatos (ver `IdentityContextService.claims()`).
 - Autorização **não** vem do token: é por membership → role → permission,
   avaliada no backend por `AuthorizationService.hasPermission(authentication, permission, organizationId)`
   em `@PreAuthorize`. O JWT só prova identidade.
