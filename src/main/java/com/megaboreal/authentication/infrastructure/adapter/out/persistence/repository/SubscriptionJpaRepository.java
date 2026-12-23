@@ -12,9 +12,9 @@ import java.util.UUID;
 
 public interface SubscriptionJpaRepository extends JpaRepository<SubscriptionEntity, UUID> {
 
-	Optional<SubscriptionEntity> findByOrganizationId(UUID organizationId);
+	Optional<SubscriptionEntity> findByMatriz_Id(UUID matrizId);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	@Query("select s from SubscriptionEntity s where s.organization.id = :organizationId")
-	Optional<SubscriptionEntity> findByOrganizationIdForUpdate(@Param("organizationId") UUID organizationId);
+	@Query("select s from SubscriptionEntity s where s.matriz.id = :matrizId")
+	Optional<SubscriptionEntity> findByMatriz_IdForUpdate(@Param("matrizId") UUID matrizId);
 }

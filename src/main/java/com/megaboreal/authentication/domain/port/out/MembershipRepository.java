@@ -11,18 +11,18 @@ public interface MembershipRepository {
 
 	Optional<Membership> findById(UUID id);
 
-	Optional<Membership> findByUserIdAndOrganizationId(UUID userId, UUID organizationId);
+	Optional<Membership> findByUserIdAndMatrizId(UUID userId, UUID matrizId);
 
-	Optional<Membership> findByUserIdAndOrganizationIdAndStatus(UUID userId, UUID organizationId,
+	Optional<Membership> findByUserIdAndMatrizIdAndStatus(UUID userId, UUID matrizId,
 			MembershipStatus status);
 
 	List<Membership> findByUserIdAndStatus(UUID userId, MembershipStatus status);
 
-	List<Membership> findByOrganizationId(UUID organizationId);
+	List<Membership> findByMatrizId(UUID matrizId);
 
-	long countByOrganizationIdAndStatus(UUID organizationId, MembershipStatus status);
+	long countByMatrizIdAndStatus(UUID matrizId, MembershipStatus status);
 
-	long countActiveOwners(UUID organizationId);
+	long countActiveOwners(UUID matrizId);
 
 	Membership save(Membership membership);
 }

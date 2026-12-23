@@ -15,3 +15,13 @@ databaseChangeLog:
       file: db/changelog/changes/007-drop-legacy-tables.yaml
   - include:
       file: db/changelog/changes/008-financial-accounts-permissions.yaml
+  - include:
+      file: db/changelog/changes/009-join-tables-created-at-default.yaml
+  - include:
+      file: db/changelog/changes/010-tenant-permissions.yaml
+  - include:
+      file: db/changelog/changes/011-matriz-model.yaml
+  - include:
+      file: db/changelog/changes/012-matriz-name-slug.yaml
+  - include:
+      file: db/changelog/changes/013-invitation-multi-matriz.yaml

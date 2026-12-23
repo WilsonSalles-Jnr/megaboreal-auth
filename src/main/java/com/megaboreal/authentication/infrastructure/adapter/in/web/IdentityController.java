@@ -36,8 +36,8 @@ public class IdentityController {
 				.getOrDefault(membership.getId(), Set.of());
 		return new MeResponse.MembershipSummary(
 				membership.getId(),
-				membership.getOrganization().getId(),
-				membership.getOrganization().getDisplayName(),
+				membership.getMatriz().getId(),
+				membership.getMatriz().getName(),
 				membership.getStatus().name(),
 				membership.getRoles().stream().map(r -> r.getCode()).sorted().toList(),
 				permissions.stream().sorted().toList());

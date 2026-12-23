@@ -1,0 +1,33 @@
+databaseChangeLog:
+  # Nome da matriz vira slug de navegação (/app/{name}): normaliza registros
+  # existentes para [a-z0-9-] e impõe a regra no banco.
+  - changeSet:
+      id: 044-matriz-name-slug
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              WITH base AS (
+                SELECT id,
+                       COALESCE(NULLIF(trim(both '-' from regexp_replace(lower(name), '[^a-z0-9]+', '-', 'g')), ''),
+                                'matriz-' || left(id::text, 8)) AS slug
+                FROM authentication.matrizes
+              ),
+              dup AS (
+                SELECT slug FROM base GROUP BY slug HAVING count(*) > 1
+              )
+              UPDATE authentication.matrizes m
+              SET name = CASE WHEN d.slug IS NULL THEN b.slug
+                              ELSE left(b.slug, 190) || '-' || left(m.id::text, 8) END,
+                  updated_at = now()
+              FROM base b
+              LEFT JOIN dup d ON d.slug = b.slug
+              WHERE m.id = b.id
+                AND m.name IS DISTINCT FROM CASE WHEN d.slug IS NULL THEN b.slug
+                                                ELSE left(b.slug, 190) || '-' || left(m.id::text, 8) END;
+        - sql:
+            sql: >-
+              ALTER TABLE authentication.matrizes
+              ADD CONSTRAINT chk_matrizes_name_slug
+              CHECK (name ~ '^[a-z0-9]+(-[a-z0-9]+)*$');

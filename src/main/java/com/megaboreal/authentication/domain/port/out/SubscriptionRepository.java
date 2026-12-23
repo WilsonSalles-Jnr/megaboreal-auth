@@ -7,9 +7,9 @@ import java.util.UUID;
 
 public interface SubscriptionRepository {
 
-	Optional<Subscription> findByOrganizationId(UUID organizationId);
+	Optional<Subscription> findByMatrizId(UUID matrizId);
 
-	Optional<Subscription> findByOrganizationIdForUpdate(UUID organizationId);
+	Optional<Subscription> findByMatrizIdForUpdate(UUID matrizId);
 
 	Subscription save(Subscription subscription);
 }

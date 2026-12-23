@@ -14,11 +14,12 @@ public class Membership {
 
 	private UUID id;
 	private User user;
-	private Organization organization;
+	private Matriz matriz;
 	private MembershipStatus status = MembershipStatus.INVITED;
 	private MembershipType membershipType = MembershipType.MEMBER;
 	private UUID invitedBy;
 	private Set<Role> roles = new HashSet<>();
+	private Set<UUID> organizationScopeIds = new HashSet<>();
 	private Set<UUID> branchScopeIds = new HashSet<>();
 	private Instant createdAt;
 	private Instant updatedAt;

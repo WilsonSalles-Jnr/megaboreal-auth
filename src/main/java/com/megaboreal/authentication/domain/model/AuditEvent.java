@@ -14,7 +14,7 @@ public class AuditEvent {
 	private String eventType;
 	private UUID actorUserId;
 	private UUID organizationId;
-	private UUID tenantId;
+	private UUID matrizId;
 	private String result;
 	private String ip;
 	private String userAgent;

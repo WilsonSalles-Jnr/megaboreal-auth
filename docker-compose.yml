@@ -11,3 +11,10 @@ services:
       - "8180:8180"
     volumes:
       - ./docker/keycloak:/opt/keycloak/data/import:ro
+      - ./docker/keycloak/themes:/opt/keycloak/themes:ro
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"

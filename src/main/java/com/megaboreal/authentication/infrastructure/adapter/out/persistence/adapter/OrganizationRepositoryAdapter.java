@@ -7,6 +7,7 @@ import com.megaboreal.authentication.infrastructure.adapter.out.persistence.repo
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,13 +30,31 @@ public class OrganizationRepositoryAdapter implements OrganizationRepository {
 
 	@Override
 	@Transactional(readOnly = true)
+	public List<Organization> findByMatrizId(UUID matrizId) {
+		return jpaRepository.findByMatriz_Id(matrizId).stream().map(mapper::toDomain).toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<Organization> findByMatrizIdIn(List<UUID> matrizIds) {
+		return jpaRepository.findByMatriz_IdIn(matrizIds).stream().map(mapper::toDomain).toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public boolean existsByTaxId(String taxId) {
 		return jpaRepository.existsByTaxId(taxId);
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public long countByMatrizId(UUID matrizId) {
+		return jpaRepository.countByMatriz_Id(matrizId);
+	}
+
+	@Override
 	@Transactional
 	public Organization save(Organization organization) {
-		return mapper.toDomain(jpaRepository.save(mapper.toEntity(organization)));
+		return mapper.toDomain(jpaRepository.saveAndFlush(mapper.toEntity(organization)));
 	}
 }

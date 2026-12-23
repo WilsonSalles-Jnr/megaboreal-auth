@@ -34,8 +34,8 @@ public class AuditEventEntity {
 	@Column(name = "organization_id")
 	private UUID organizationId;
 
-	@Column(name = "tenant_id")
-	private UUID tenantId;
+	@Column(name = "matriz_id")
+	private UUID matrizId;
 
 	@Column(nullable = false, length = 20)
 	private String result;

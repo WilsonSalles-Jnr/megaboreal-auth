@@ -34,9 +34,6 @@ public class BranchEntity {
 	@JoinColumn(name = "organization_id", nullable = false)
 	private OrganizationEntity organization;
 
-	@Column(name = "tenant_id")
-	private UUID tenantId;
-
 	@Column(nullable = false, length = 200)
 	private String name;
 

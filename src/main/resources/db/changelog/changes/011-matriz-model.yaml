@@ -1,0 +1,322 @@
+databaseChangeLog:
+  # Modelo matriz: tenants viram a raiz do tenancy (plano, nome único) e organizations
+  # passam a ser empresas (CNPJ) filhas da matriz. Memberships passam a ser user<->matriz
+  # com escopo opcional por empresa.
+
+  # tenants -> matrizes (remove o vínculo com organization; nome único)
+  - changeSet:
+      id: 033-rename-tenants-to-matrizes
+      author: devin
+      dbms: postgresql
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: tenants
+            constraintName: fk_tenants_organization
+        - renameTable:
+            schemaName: authentication
+            oldTableName: tenants
+            newTableName: matrizes
+        - dropColumn:
+            schemaName: authentication
+            tableName: matrizes
+            columnName: organization_id
+        - addUniqueConstraint:
+            schemaName: authentication
+            tableName: matrizes
+            columnNames: name
+            constraintName: uq_matrizes_name
+
+  # organizations.matriz_id (empresa pertence a uma matriz).
+  # Migração de dados legados: cada organization existente vira também uma matriz
+  # reutilizando o mesmo UUID — isso preserva os valores de subscriptions.matriz_id,
+  # memberships.matriz_id e invitations.matriz_id (que eram organization_id).
+  - changeSet:
+      id: 034-add-organizations-matriz-id
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.matrizes (id, name, status, created_at, updated_at)
+              SELECT o.id,
+                     COALESCE(NULLIF(o.display_name, ''), o.legal_name)
+                       || ' [' || left(o.id::text, 8) || ']',
+                     o.status, o.created_at, o.updated_at
+              FROM authentication.organizations o
+              ON CONFLICT (id) DO NOTHING;
+        - addColumn:
+            schemaName: authentication
+            tableName: organizations
+            columns:
+              - column:
+                  name: matriz_id
+                  type: uuid
+        - sql:
+            sql: >-
+              UPDATE authentication.organizations SET matriz_id = id
+              WHERE matriz_id IS NULL;
+        - addNotNullConstraint:
+            schemaName: authentication
+            tableName: organizations
+            columnName: matriz_id
+            columnDataType: uuid
+        - createIndex:
+            schemaName: authentication
+            tableName: organizations
+            indexName: idx_organizations_matriz_id
+            columns:
+              - column:
+                  name: matriz_id
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: organizations
+            baseColumnNames: matriz_id
+            referencedTableSchemaName: authentication
+            referencedTableName: matrizes
+            referencedColumnNames: id
+            constraintName: fk_organizations_matriz
+
+  # subscriptions: organization_id -> matriz_id (plano é da matriz)
+  - changeSet:
+      id: 035-subscriptions-matriz-id
+      author: devin
+      dbms: postgresql
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: subscriptions
+            constraintName: fk_subscriptions_organization
+        - dropIndex:
+            schemaName: authentication
+            tableName: subscriptions
+            indexName: idx_subscriptions_organization_id
+        - renameColumn:
+            schemaName: authentication
+            tableName: subscriptions
+            oldColumnName: organization_id
+            newColumnName: matriz_id
+        - createIndex:
+            schemaName: authentication
+            tableName: subscriptions
+            indexName: idx_subscriptions_matriz_id
+            columns:
+              - column:
+                  name: matriz_id
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: subscriptions
+            baseColumnNames: matriz_id
+            referencedTableSchemaName: authentication
+            referencedTableName: matrizes
+            referencedColumnNames: id
+            constraintName: fk_subscriptions_matriz
+
+  # memberships: organization_id -> matriz_id (membership é user<->matriz)
+  - changeSet:
+      id: 036-memberships-matriz-id
+      author: devin
+      dbms: postgresql
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: memberships
+            constraintName: fk_memberships_organization
+        - dropUniqueConstraint:
+            schemaName: authentication
+            tableName: memberships
+            constraintName: uq_memberships_user_organization
+        - renameColumn:
+            schemaName: authentication
+            tableName: memberships
+            oldColumnName: organization_id
+            newColumnName: matriz_id
+        - addUniqueConstraint:
+            schemaName: authentication
+            tableName: memberships
+            columnNames: user_id, matriz_id
+            constraintName: uq_memberships_user_matriz
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: memberships
+            baseColumnNames: matriz_id
+            referencedTableSchemaName: authentication
+            referencedTableName: matrizes
+            referencedColumnNames: id
+            constraintName: fk_memberships_matriz
+
+  # Escopo opcional de empresas por membership (vazio = todas as empresas da matriz)
+  - changeSet:
+      id: 037-create-membership-organization-scopes
+      author: devin
+      dbms: postgresql
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: membership_organization_scopes
+            columns:
+              - column:
+                  name: membership_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: organization_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: membership_organization_scopes
+            baseColumnNames: membership_id
+            referencedTableSchemaName: authentication
+            referencedTableName: memberships
+            referencedColumnNames: id
+            constraintName: fk_mos_membership
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: membership_organization_scopes
+            baseColumnNames: organization_id
+            referencedTableSchemaName: authentication
+            referencedTableName: organizations
+            referencedColumnNames: id
+            constraintName: fk_mos_organization
+
+  # invitations: organization_id -> matriz_id
+  - changeSet:
+      id: 038-invitations-matriz-id
+      author: devin
+      dbms: postgresql
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: invitations
+            constraintName: fk_invitations_organization
+        - dropIndex:
+            schemaName: authentication
+            tableName: invitations
+            indexName: idx_invitations_organization_id
+        - renameColumn:
+            schemaName: authentication
+            tableName: invitations
+            oldColumnName: organization_id
+            newColumnName: matriz_id
+        - createIndex:
+            schemaName: authentication
+            tableName: invitations
+            indexName: idx_invitations_matriz_id
+            columns:
+              - column:
+                  name: matriz_id
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: invitations
+            baseColumnNames: matriz_id
+            referencedTableSchemaName: authentication
+            referencedTableName: matrizes
+            referencedColumnNames: id
+            constraintName: fk_invitations_matriz
+
+  # branches não pertencem mais a tenant (tenant virou matriz, nível acima da empresa)
+  - changeSet:
+      id: 039-drop-branches-tenant-id
+      author: devin
+      dbms: postgresql
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: branches
+            constraintName: fk_branches_tenant
+        - dropColumn:
+            schemaName: authentication
+            tableName: branches
+            columnName: tenant_id
+
+  # audit_events.tenant_id -> matriz_id
+  - changeSet:
+      id: 040-audit-events-matriz-id
+      author: devin
+      dbms: postgresql
+      changes:
+        - renameColumn:
+            schemaName: authentication
+            tableName: audit_events
+            oldColumnName: tenant_id
+            newColumnName: matriz_id
+
+  # Permissões: tenants:* -> matrizes:* e organizations:* (empresas da matriz)
+  - changeSet:
+      id: 041-seed-matriz-permissions
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              DELETE FROM authentication.role_permissions
+              WHERE permission_id IN (
+                '00000000-0000-0000-0000-000000000117',
+                '00000000-0000-0000-0000-000000000118',
+                '00000000-0000-0000-0000-000000000119');
+              DELETE FROM authentication.permissions
+              WHERE id IN (
+                '00000000-0000-0000-0000-000000000117',
+                '00000000-0000-0000-0000-000000000118',
+                '00000000-0000-0000-0000-000000000119');
+              INSERT INTO authentication.permissions (id, code, description, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000120', 'matrizes:read', 'Read matriz data', now()),
+              ('00000000-0000-0000-0000-000000000121', 'matrizes:create', 'Create matrizes', now()),
+              ('00000000-0000-0000-0000-000000000122', 'matrizes:update', 'Update matriz data', now()),
+              ('00000000-0000-0000-0000-000000000123', 'organizations:read', 'List companies of the matriz', now()),
+              ('00000000-0000-0000-0000-000000000124', 'organizations:create', 'Register companies in the matriz', now()),
+              ('00000000-0000-0000-0000-000000000125', 'organizations:update', 'Update companies of the matriz', now());
+
+  - changeSet:
+      id: 042-seed-matriz-role-permissions
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.role_permissions (role_id, permission_id, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000120',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000121',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000122',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000123',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000124',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000125',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000120',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000121',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000122',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000123',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000124',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000125',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000120',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000123',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000124',now()),
+              ('00000000-0000-0000-0000-000000000204','00000000-0000-0000-0000-000000000120',now()),
+              ('00000000-0000-0000-0000-000000000204','00000000-0000-0000-0000-000000000123',now()),
+              ('00000000-0000-0000-0000-000000000205','00000000-0000-0000-0000-000000000120',now()),
+              ('00000000-0000-0000-0000-000000000205','00000000-0000-0000-0000-000000000123',now())
+              ON CONFLICT DO NOTHING;
+
+  # Entitlement de limite de empresas por plano (plano é da matriz)
+  - changeSet:
+      id: 043-seed-organizations-max-entitlement
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.plan_entitlements (id, plan_version_id, entitlement_key, value_type, value, effective_from, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000521', '00000000-0000-0000-0000-000000000401', 'organizations.max_active', 'INTEGER', '1', '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000522', '00000000-0000-0000-0000-000000000402', 'organizations.max_active', 'INTEGER', '3', '2026-01-01T00:00:00Z', now()),
+              ('00000000-0000-0000-0000-000000000523', '00000000-0000-0000-0000-000000000403', 'organizations.max_active', 'INTEGER', '10', '2026-01-01T00:00:00Z', now())
+              ON CONFLICT DO NOTHING;

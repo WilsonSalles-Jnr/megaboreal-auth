@@ -12,7 +12,6 @@ public class Branch {
 
 	private UUID id;
 	private UUID organizationId;
-	private UUID tenantId;
 	private String name;
 	private EntityStatus status = EntityStatus.ACTIVE;
 	private Instant createdAt;

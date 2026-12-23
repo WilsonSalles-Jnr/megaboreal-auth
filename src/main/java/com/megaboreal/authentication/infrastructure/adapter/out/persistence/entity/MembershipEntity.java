@@ -30,8 +30,8 @@ import java.util.UUID;
 @Setter
 @Entity
 @Table(name = "memberships", schema = "authentication",
-		uniqueConstraints = @UniqueConstraint(name = "uq_memberships_user_organization",
-				columnNames = {"user_id", "organization_id"}))
+		uniqueConstraints = @UniqueConstraint(name = "uq_memberships_user_matriz",
+				columnNames = {"user_id", "matriz_id"}))
 public class MembershipEntity {
 
 	@Id
@@ -43,8 +43,8 @@ public class MembershipEntity {
 	private UserEntity user;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "organization_id", nullable = false)
-	private OrganizationEntity organization;
+	@JoinColumn(name = "matriz_id", nullable = false)
+	private MatrizEntity matriz;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
@@ -62,6 +62,12 @@ public class MembershipEntity {
 			joinColumns = @JoinColumn(name = "membership_id"),
 			inverseJoinColumns = @JoinColumn(name = "role_id"))
 	private Set<RoleEntity> roles = new HashSet<>();
+
+	@ManyToMany(fetch = FetchType.LAZY)
+	@JoinTable(name = "membership_organization_scopes", schema = "authentication",
+			joinColumns = @JoinColumn(name = "membership_id"),
+			inverseJoinColumns = @JoinColumn(name = "organization_id"))
+	private Set<OrganizationEntity> organizationScopes = new HashSet<>();
 
 	@CreationTimestamp
 	@Column(nullable = false, updatable = false)

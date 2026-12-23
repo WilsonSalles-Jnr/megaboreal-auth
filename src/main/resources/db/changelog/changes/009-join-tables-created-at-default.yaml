@@ -1,0 +1,14 @@
+databaseChangeLog:
+  # Tabelas de junção MANY-TO-MANY recebem inserts do Hibernate apenas com as
+  # colunas de junção — sem default, created_at NOT NULL estoura constraint.
+  - changeSet:
+      id: 030-join-tables-created-at-default
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              ALTER TABLE authentication.membership_roles
+                ALTER COLUMN created_at SET DEFAULT now();
+              ALTER TABLE authentication.role_permissions
+                ALTER COLUMN created_at SET DEFAULT now();

@@ -17,6 +17,17 @@ spring:
   messages:
     basename: i18n/messages
     encoding: UTF-8
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:false}
 
 # Identity Provider (Keycloak) — Resource Server OIDC.
 # OIDC_ISSUER_URI: issuer do realm, ex. https://auth.exemplo.com/realms/megaboreal
@@ -30,3 +41,10 @@ app:
     jwt-audience: ${JWT_AUDIENCE:}
     # URL base usada em links de convite enviados por e-mail.
     invitation-base-url: ${INVITATION_BASE_URL:http://localhost:8080}
+    # Origens permitidas para CORS (SPA/frontend), separadas por vírgula.
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  mail:
+    # Provedor de envio de e-mail: "log" (stub em log) ou "smtp" (Mailpit/SMTP real).
+    provider: ${MAIL_PROVIDER:log}
+    from: ${MAIL_FROM:no-reply@megaboreal.local}

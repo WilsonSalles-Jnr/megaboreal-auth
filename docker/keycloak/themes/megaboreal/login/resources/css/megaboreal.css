@@ -1,0 +1,55 @@
+/* MegaBoreal — aurora boreal theme overrides (extends keycloak.v2 / PatternFly) */
+
+:root {
+  /* Primary palette — emerald/aurora green */
+  --pf-v5-global--primary-color--100: #059669;
+  --pf-v5-global--primary-color--200: #047857;
+  --pf-v5-global--primary-color--300: #065f46;
+  --pf-v5-global--primary-color--400: #064e3b;
+
+  /* Page background — soft aurora gradient */
+  --pf-v5-global--BackgroundColor--100: #f0fdf6;
+  --pf-v5-global--BackgroundColor--200: #ecfdf5;
+
+  /* Links and accents — violet aurora */
+  --pf-v5-global--link--Color: #6d28d9;
+  --pf-v5-global--link--Color--hover: #5b21b6;
+
+  /* Logo */
+  --keycloak-logo-url: url("../img/logo.svg");
+  --keycloak-logo-width: 220px;
+  --keycloak-logo-height: 56px;
+  --keycloak-bg-logo-url: none;
+}
+
+/* Aurora gradient on the login page background */
+.login-pf,
+.login-pf body,
+html.login-pf {
+  background: linear-gradient(
+    180deg,
+    #d1fae5 0%,
+    #ede9fe 55%,
+    #f8fafc 100%
+  ) !important;
+  background-attachment: fixed;
+}
+
+/* Card stays clean white */
+.pf-v5-c-login__main,
+.pf-v5-c-login__main-body,
+.pf-v5-c-login {
+  background-color: #ffffff;
+}
+
+/* Primary button — aurora green */
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: #059669;
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: #047857;
+  --pf-v5-c-button--m-primary--BackgroundColor--hover: #047857;
+}
+
+/* Inputs focus ring — violet accent */
+.pf-v5-c-form-control:focus {
+  --pf-v5-c-form-control--BorderBottomColor: #7c3aed;
+}

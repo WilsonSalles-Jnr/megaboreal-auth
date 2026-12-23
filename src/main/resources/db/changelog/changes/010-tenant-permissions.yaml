@@ -1,0 +1,35 @@
+databaseChangeLog:
+  # Permissões do domínio tenants (contextos de isolamento lógico da organização).
+  - changeSet:
+      id: 031-seed-tenant-permissions
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.permissions (id, code, description, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000117', 'tenants:read', 'List organization tenants', now()),
+              ('00000000-0000-0000-0000-000000000118', 'tenants:create', 'Create organization tenants', now()),
+              ('00000000-0000-0000-0000-000000000119', 'tenants:update', 'Update organization tenants', now())
+              ON CONFLICT (code) DO NOTHING;
+
+  - changeSet:
+      id: 032-seed-tenant-role-permissions
+      author: devin
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: >-
+              INSERT INTO authentication.role_permissions (role_id, permission_id, created_at) VALUES
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000117',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000118',now()),
+              ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000119',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000117',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000118',now()),
+              ('00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-000000000119',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000117',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000118',now()),
+              ('00000000-0000-0000-0000-000000000203','00000000-0000-0000-0000-000000000119',now()),
+              ('00000000-0000-0000-0000-000000000204','00000000-0000-0000-0000-000000000117',now()),
+              ('00000000-0000-0000-0000-000000000205','00000000-0000-0000-0000-000000000117',now())
+              ON CONFLICT DO NOTHING;

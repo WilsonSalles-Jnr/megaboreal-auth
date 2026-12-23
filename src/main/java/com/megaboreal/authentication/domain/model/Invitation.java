@@ -4,6 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -11,9 +13,10 @@ import java.util.UUID;
 public class Invitation {
 
 	private UUID id;
-	private UUID organizationId;
+	private List<UUID> matrizIds = new ArrayList<>();
 	private String email;
 	private UUID roleId;
+	private String roleCode;
 	private String tokenHash;
 	private InvitationStatus status = InvitationStatus.PENDING;
 	private Instant expiresAt;

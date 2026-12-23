@@ -35,16 +35,16 @@ public class RevokeMembershipService implements RevokeMembershipUseCase {
 
 	@Override
 	@Transactional
-	public void revoke(UUID organizationId, UUID membershipId) {
+	public void revoke(UUID matrizId, UUID membershipId) {
 		User actor = identityContextService.currentUser();
-		if (!authorizationService.hasPermissionForUser(actor.getId(), "members:remove", organizationId)) {
+		if (!authorizationService.hasPermissionForUser(actor.getId(), "members:remove", matrizId)) {
 			throw new ForbiddenException(messages.get("error.forbidden"));
 		}
 
 		Membership membership = membershipRepository.findById(membershipId)
 				.orElseThrow(() -> new DomainException(messages.get("error.membership.not.found")));
-		if (membership.getOrganization() == null
-				|| !organizationId.equals(membership.getOrganization().getId())) {
+		if (membership.getMatriz() == null
+				|| !matrizId.equals(membership.getMatriz().getId())) {
 			throw new DomainException(messages.get("error.membership.not.found"));
 		}
 		if (membership.getStatus() == MembershipStatus.REVOKED) {
@@ -52,7 +52,7 @@ public class RevokeMembershipService implements RevokeMembershipUseCase {
 		}
 
 		boolean isOwner = membership.getRoles().stream().anyMatch(role -> "OWNER".equals(role.getCode()));
-		if (isOwner && membershipRepository.countActiveOwners(organizationId) <= 1) {
+		if (isOwner && membershipRepository.countActiveOwners(matrizId) <= 1) {
 			throw new DomainException(messages.get("error.last.owner"));
 		}
 
@@ -60,7 +60,7 @@ public class RevokeMembershipService implements RevokeMembershipUseCase {
 		membership.setRevokedAt(Instant.now());
 		membershipRepository.save(membership);
 
-		auditEvents.record("MEMBERSHIP_REVOKED", actor.getId(), organizationId, "SUCCESS",
-				"{\"membershipId\":\"" + membershipId + "\"}");
+		auditEvents.record("MEMBERSHIP_REVOKED", actor.getId(), null, "SUCCESS",
+				"{\"membershipId\":\"" + membershipId + "\",\"matrizId\":\"" + matrizId + "\"}");
 	}
 }

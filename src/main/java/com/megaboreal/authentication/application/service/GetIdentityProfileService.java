@@ -31,7 +31,7 @@ public class GetIdentityProfileService implements GetIdentityProfileUseCase {
 	}
 
 	@Override
-	@Transactional(readOnly = true)
+	@Transactional
 	public IdentityProfile me() {
 		User user = identityContextService.currentUser();
 		List<Membership> memberships = membershipRepository

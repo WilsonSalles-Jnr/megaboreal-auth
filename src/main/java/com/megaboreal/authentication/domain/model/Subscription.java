@@ -11,7 +11,7 @@ import java.util.UUID;
 public class Subscription {
 
 	private UUID id;
-	private UUID organizationId;
+	private UUID matrizId;
 	private UUID planVersionId;
 	private SubscriptionStatus status = SubscriptionStatus.TRIAL;
 	private Instant currentPeriodStart;

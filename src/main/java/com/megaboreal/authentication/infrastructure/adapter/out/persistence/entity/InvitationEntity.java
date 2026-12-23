@@ -10,6 +10,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -17,6 +19,8 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Getter
@@ -29,9 +33,11 @@ public class InvitationEntity {
 	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
 
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "organization_id", nullable = false)
-	private OrganizationEntity organization;
+	@ManyToMany(fetch = FetchType.LAZY)
+	@JoinTable(name = "invitation_matrizes", schema = "authentication",
+			joinColumns = @JoinColumn(name = "invitation_id"),
+			inverseJoinColumns = @JoinColumn(name = "matriz_id"))
+	private Set<MatrizEntity> matrizes = new HashSet<>();
 
 	@Column(nullable = false, length = 320)
 	private String email;

@@ -2,8 +2,12 @@
   "realm": "megaboreal",
   "enabled": true,
   "displayName": "MegaBoreal (dev)",
+  "loginTheme": "megaboreal",
   "sslRequired": "none",
-  "registrationAllowed": false,
+  "registrationAllowed": true,
+  "verifyEmail": false,
+  "resetPasswordAllowed": true,
+  "loginWithEmailAllowed": true,
   "users": [
     {
       "username": "smoke",
@@ -29,15 +33,25 @@
       "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://localhost:8080/*"
+        "http://localhost:8080/*",
+        "http://localhost:3000/*"
       ],
       "webOrigins": [
-        "http://localhost:8080"
+        "http://localhost:8080",
+        "http://localhost:3000"
       ],
       "protocol": "openid-connect",
       "defaultClientScopes": [
+        "basic",
         "profile",
-        "email"
+        "email",
+        "roles"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
       ]
     }
   ]

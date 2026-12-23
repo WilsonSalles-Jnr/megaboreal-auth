@@ -1,0 +1,62 @@
+databaseChangeLog:
+  # Convite passa a cobrir várias matrizes: invitations.matriz_id vira a tabela
+  # de junção invitation_matrizes (um convite = um token = N matrizes).
+  - changeSet:
+      id: 045-invitation-multi-matriz
+      author: devin
+      dbms: postgresql
+      changes:
+        - createTable:
+            schemaName: authentication
+            tableName: invitation_matrizes
+            columns:
+              - column:
+                  name: invitation_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: matriz_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: >-
+              INSERT INTO authentication.invitation_matrizes (invitation_id, matriz_id, created_at)
+              SELECT id, matriz_id, now() FROM authentication.invitations;
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: invitation_matrizes
+            baseColumnNames: invitation_id
+            referencedTableSchemaName: authentication
+            referencedTableName: invitations
+            referencedColumnNames: id
+            constraintName: fk_invitation_matrizes_invitation
+        - addForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: invitation_matrizes
+            baseColumnNames: matriz_id
+            referencedTableSchemaName: authentication
+            referencedTableName: matrizes
+            referencedColumnNames: id
+            constraintName: fk_invitation_matrizes_matriz
+        - dropForeignKeyConstraint:
+            baseTableSchemaName: authentication
+            baseTableName: invitations
+            constraintName: fk_invitations_matriz
+        - dropIndex:
+            schemaName: authentication
+            tableName: invitations
+            indexName: idx_invitations_matriz_id
+        - dropColumn:
+            schemaName: authentication
+            tableName: invitations
+            columnName: matriz_id

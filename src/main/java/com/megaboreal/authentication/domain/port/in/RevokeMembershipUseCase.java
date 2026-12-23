@@ -4,5 +4,5 @@ import java.util.UUID;
 
 public interface RevokeMembershipUseCase {
 
-	void revoke(UUID organizationId, UUID membershipId);
+	void revoke(UUID matrizId, UUID membershipId);
 }

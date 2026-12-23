@@ -6,6 +6,5 @@ import jakarta.validation.constraints.Size;
 public record RegisterOrganizationRequest(
 		@NotBlank @Size(max = 200) String legalName,
 		@Size(max = 200) String displayName,
-		@Size(max = 20) String taxId,
-		@NotBlank @Size(max = 20) String planCode) {
+		@Size(max = 20) String taxId) {
 }

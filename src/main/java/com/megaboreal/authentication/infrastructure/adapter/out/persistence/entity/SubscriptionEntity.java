@@ -31,8 +31,8 @@ public class SubscriptionEntity {
 	private UUID id;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "organization_id", nullable = false)
-	private OrganizationEntity organization;
+	@JoinColumn(name = "matriz_id", nullable = false)
+	private MatrizEntity matriz;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "plan_version_id", nullable = false)

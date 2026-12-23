@@ -11,6 +11,7 @@ import java.util.UUID;
 public class Organization {
 
 	private UUID id;
+	private UUID matrizId;
 	private String legalName;
 	private String displayName;
 	private String taxId;

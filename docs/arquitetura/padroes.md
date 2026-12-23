@@ -11,7 +11,7 @@ O projeto segue arquitetura hexagonal. O domínio é o centro e **não pode depe
 com.megaboreal.authentication
 ├── domain/                        # NÚCLEO — Java puro, sem anotações de framework
 │   ├── model/                     # Modelos de domínio (POJOs com Lombok): User, IdentityLink,
-│   │                              #   Organization, Branch, Membership, Role, Plan, PlanVersion,
+│   │                              #   Matriz, Organization, Branch, Membership, Role, Plan, PlanVersion,
 │   │                              #   Subscription, Invitation, AuditEvent, IdentityProfile...
 │   ├── exception/                 # Exceções de domínio: DomainException, ForbiddenException
 │   └── port/
@@ -76,6 +76,8 @@ com.megaboreal.authentication
 - IDs: `UUID` (identidade) ou `bigint` auto-increment; timestamps `created_at`/`updated_at` (`timestamptz`).
 - Tabelas e colunas em **inglês**, plural snake_case (`users`, `organizations`, `memberships`...).
 - Soft delete via flag de status (`active`/`status`) em vez de remoção física, quando aplicável.
+- Tabelas de junção `@ManyToMany` (`membership_roles`, `role_permissions`) têm `created_at`
+  com `DEFAULT now()` — o Hibernate só insere as colunas de junção nesses inserts.
 
 ## Segurança
 
@@ -86,12 +88,17 @@ com.megaboreal.authentication
   audience opcional via `JWT_AUDIENCE`. Validação de `iss` sempre; `aud` quando configurada.
 - A identidade local é resolvida por `(iss, sub)` do JWT via `identity_links`
   (`IdentityContextService`) — usuários desconhecidos são provisionados automaticamente.
+  **Todo caso de uso que chama `currentUser()` não pode ser `@Transactional(readOnly = true)`**:
+  em transação read-only o Hibernate não faz flush, e o provisionamento do primeiro login
+  seria silenciosamente descartado (o usuário "novo" teria id diferente a cada chamada).
   Atenção: no Spring Security 7 o principal da autenticação Bearer é
   `OAuth2AuthenticatedPrincipal` (não `Jwt`) — ler claims via `getAttributes()`
   ou tratar os dois formatos (ver `IdentityContextService.claims()`).
-- Autorização **não** vem do token: é por membership → role → permission,
-  avaliada no backend por `AuthorizationService.hasPermission(authentication, permission, organizationId)`
-  em `@PreAuthorize`. O JWT só prova identidade.
+- Autorização **não** vem do token: é por membership (user↔matriz) → role → permission,
+  avaliada no backend por `AuthorizationService.hasPermission(authentication, permission, matrizId)`
+  (escopo de matriz) ou `hasPermissionForOrganization(..., organizationId)` (escopo de empresa,
+  resolve organization→matriz e aplica `membership_organization_scopes`) em `@PreAuthorize`.
+  O JWT só prova identidade.
 - **Plano ≠ role**: limites de uso são *entitlements* da subscription (`plan_entitlements`),
   nunca permissões de role.
 - Exceções de negócio ficam em `domain/exception` (`DomainException`, `ForbiddenException`)
@@ -125,3 +132,8 @@ com.megaboreal.authentication
   `megaboreal` importado de `docker/keycloak/megaboreal-realm.json` (usuário de teste
   `smoke`/`smoke123`, client público `megaboreal-app`). Depois rode a app com
   `OIDC_ISSUER_URI=http://localhost:8180/realms/megaboreal`.
+- E-mail: `app.mail.provider` (`MAIL_PROVIDER`) define o envio — `log` (default, só loga)
+  ou `smtp`. Para testes locais/homologação, `docker compose up -d mailpit` sobe um
+  Mailpit (SMTP em `:1025`, UI em `http://localhost:8025`) e a app deve rodar com
+  `MAIL_PROVIDER=smtp` (opcional: `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+  `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM`).

@@ -12,18 +12,18 @@ import java.util.UUID;
 
 public interface MembershipJpaRepository extends JpaRepository<MembershipEntity, UUID> {
 
-	Optional<MembershipEntity> findByUserIdAndOrganizationId(UUID userId, UUID organizationId);
+	Optional<MembershipEntity> findByUserIdAndMatriz_Id(UUID userId, UUID matrizId);
 
-	Optional<MembershipEntity> findByUserIdAndOrganizationIdAndStatus(UUID userId, UUID organizationId,
+	Optional<MembershipEntity> findByUserIdAndMatriz_IdAndStatus(UUID userId, UUID matrizId,
 			MembershipStatus status);
 
 	List<MembershipEntity> findByUserIdAndStatus(UUID userId, MembershipStatus status);
 
-	List<MembershipEntity> findByOrganizationId(UUID organizationId);
+	List<MembershipEntity> findByMatriz_Id(UUID matrizId);
 
-	long countByOrganizationIdAndStatus(UUID organizationId, MembershipStatus status);
+	long countByMatriz_IdAndStatus(UUID matrizId, MembershipStatus status);
 
 	@Query("select count(m) from MembershipEntity m join m.roles r "
-			+ "where m.organization.id = :organizationId and m.status = 'ACTIVE' and r.code = 'OWNER'")
-	long countActiveOwners(@Param("organizationId") UUID organizationId);
+			+ "where m.matriz.id = :matrizId and m.status = 'ACTIVE' and r.code = 'OWNER'")
+	long countActiveOwners(@Param("matrizId") UUID matrizId);
 }

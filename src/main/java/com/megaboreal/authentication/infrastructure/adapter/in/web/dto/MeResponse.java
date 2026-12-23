@@ -1,6 +1,5 @@
 package com.megaboreal.authentication.infrastructure.adapter.in.web.dto;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,8 +12,8 @@ public record MeResponse(
 
 	public record MembershipSummary(
 			UUID membershipId,
-			UUID organizationId,
-			String organizationName,
+			UUID matrizId,
+			String matrizName,
 			String status,
 			List<String> roles,
 			List<String> permissions) {

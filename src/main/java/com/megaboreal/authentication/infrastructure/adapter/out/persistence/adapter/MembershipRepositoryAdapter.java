@@ -31,15 +31,15 @@ public class MembershipRepositoryAdapter implements MembershipRepository {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<Membership> findByUserIdAndOrganizationId(UUID userId, UUID organizationId) {
-		return jpaRepository.findByUserIdAndOrganizationId(userId, organizationId).map(mapper::toDomain);
+	public Optional<Membership> findByUserIdAndMatrizId(UUID userId, UUID matrizId) {
+		return jpaRepository.findByUserIdAndMatriz_Id(userId, matrizId).map(mapper::toDomain);
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<Membership> findByUserIdAndOrganizationIdAndStatus(UUID userId, UUID organizationId,
+	public Optional<Membership> findByUserIdAndMatrizIdAndStatus(UUID userId, UUID matrizId,
 			MembershipStatus status) {
-		return jpaRepository.findByUserIdAndOrganizationIdAndStatus(userId, organizationId, status)
+		return jpaRepository.findByUserIdAndMatriz_IdAndStatus(userId, matrizId, status)
 				.map(mapper::toDomain);
 	}
 
@@ -51,20 +51,20 @@ public class MembershipRepositoryAdapter implements MembershipRepository {
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<Membership> findByOrganizationId(UUID organizationId) {
-		return jpaRepository.findByOrganizationId(organizationId).stream().map(mapper::toDomain).toList();
+	public List<Membership> findByMatrizId(UUID matrizId) {
+		return jpaRepository.findByMatriz_Id(matrizId).stream().map(mapper::toDomain).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public long countByOrganizationIdAndStatus(UUID organizationId, MembershipStatus status) {
-		return jpaRepository.countByOrganizationIdAndStatus(organizationId, status);
+	public long countByMatrizIdAndStatus(UUID matrizId, MembershipStatus status) {
+		return jpaRepository.countByMatriz_IdAndStatus(matrizId, status);
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public long countActiveOwners(UUID organizationId) {
-		return jpaRepository.countActiveOwners(organizationId);
+	public long countActiveOwners(UUID matrizId) {
+		return jpaRepository.countActiveOwners(matrizId);
 	}
 
 	@Override

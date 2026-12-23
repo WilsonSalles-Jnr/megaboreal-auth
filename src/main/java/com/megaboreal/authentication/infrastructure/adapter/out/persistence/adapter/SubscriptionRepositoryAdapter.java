@@ -23,14 +23,14 @@ public class SubscriptionRepositoryAdapter implements SubscriptionRepository {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Optional<Subscription> findByOrganizationId(UUID organizationId) {
-		return jpaRepository.findByOrganizationId(organizationId).map(mapper::toDomain);
+	public Optional<Subscription> findByMatrizId(UUID matrizId) {
+		return jpaRepository.findByMatriz_Id(matrizId).map(mapper::toDomain);
 	}
 
 	@Override
 	@Transactional
-	public Optional<Subscription> findByOrganizationIdForUpdate(UUID organizationId) {
-		return jpaRepository.findByOrganizationIdForUpdate(organizationId).map(mapper::toDomain);
+	public Optional<Subscription> findByMatrizIdForUpdate(UUID matrizId) {
+		return jpaRepository.findByMatriz_IdForUpdate(matrizId).map(mapper::toDomain);
 	}
 
 	@Override
